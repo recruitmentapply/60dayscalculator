@@ -1,0 +1,16 @@
+{
+  "name": "60daysCalculator",
+  "short_name": "60DC",
+  "description": "Your Trusted News & Insights Hub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#3B82F6",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
