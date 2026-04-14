@@ -20,10 +20,11 @@ function ensureDir() {
 function slugify(text: string): string {
   return text
     .toLowerCase()
+    .trim()
     .replace(/[^\w\s-]/g, '')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
-    .trim();
+    .replace(/^-+|-+$/g, '');
 }
 
 // GET /api/articles - List all articles
@@ -75,6 +76,9 @@ export async function POST(request: NextRequest) {
     }
 
     const slug = slugify(title);
+    if (!slug) {
+      return NextResponse.json({ error: 'Title must contain alphanumeric characters' }, { status: 400 });
+    }
     const filePath = path.join(ARTICLES_DIR, `${slug}.md`);
 
     if (fs.existsSync(filePath)) {
@@ -110,6 +114,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, slug, message: 'Article created successfully' }, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to create article' }, { status: 500 });
+    console.error('[POST /api/articles] Failed to create article:', error);
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: `Failed to create article: ${message}` }, { status: 500 });
   }
 }

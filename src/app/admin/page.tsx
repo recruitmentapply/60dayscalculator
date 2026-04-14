@@ -27,6 +27,7 @@ export default function AdminDashboard() {
   const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all');
   const [search, setSearch] = useState('');
   const [deleteSlug, setDeleteSlug] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
 
   const fetchArticles = useCallback(async () => {
     setLoading(true);
@@ -40,28 +41,46 @@ export default function AdminDashboard() {
   useEffect(() => { fetchArticles(); }, [fetchArticles]);
 
   const handleDelete = async (slug: string) => {
-    const res = await authFetch(`/api/articles/${slug}`, { method: 'DELETE' });
-    if (res.ok) {
-      setDeleteSlug(null);
-      fetchArticles();
+    setActionError('');
+    try {
+      const res = await authFetch(`/api/articles/${slug}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setDeleteSlug(null);
+        fetchArticles();
+      } else {
+        setActionError(data.error || `Delete failed (HTTP ${res.status})`);
+      }
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Delete failed');
     }
   };
 
   const handleTogglePublish = async (slug: string, currentStatus: boolean) => {
-    await authFetch(`/api/articles/${slug}`, {
+    setActionError('');
+    const res = await authFetch(`/api/articles/${slug}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ published: !currentStatus }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setActionError(data.error || `Update failed (HTTP ${res.status})`);
+    }
     fetchArticles();
   };
 
   const handleToggleFeatured = async (slug: string, currentStatus: boolean) => {
-    await authFetch(`/api/articles/${slug}`, {
+    setActionError('');
+    const res = await authFetch(`/api/articles/${slug}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ featured: !currentStatus }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setActionError(data.error || `Update failed (HTTP ${res.status})`);
+    }
     fetchArticles();
   };
 
@@ -151,6 +170,14 @@ export default function AdminDashboard() {
           />
         </div>
       </div>
+
+      {/* Action error banner */}
+      {actionError && (
+        <div className="mb-4 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3 text-red-400 text-sm flex items-start justify-between gap-3">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError('')} className="text-red-400 hover:text-red-300 font-bold">&times;</button>
+        </div>
+      )}
 
       {/* Articles Table */}
       <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-// Basic Authentication for Admin API routes
+// Basic Authentication for Admin API routes.
+// In Next.js 16 the `middleware` file convention is deprecated and renamed to
+// `proxy` — see node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md
+//
 // Set credentials in .env.local:
 //   ADMIN_USERNAME=admin
 //   ADMIN_PASSWORD=your_secure_password
@@ -9,7 +12,7 @@ import type { NextRequest } from 'next/server';
 const ADMIN_USER = process.env.ADMIN_USERNAME || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'admin123';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Only protect /api/articles routes (the write operations)

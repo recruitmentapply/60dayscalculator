@@ -109,26 +109,31 @@ export default function ArticleEditor({ mode }: EditorProps) {
     const url = mode === 'edit' ? `/api/articles/${slug}` : '/api/articles';
     const method = mode === 'edit' ? 'PUT' : 'POST';
 
-    const res = await authFetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    try {
+      const res = await authFetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
-    const data = await res.json();
-    setSaving(false);
+      const data = await res.json().catch(() => ({}));
+      setSaving(false);
 
-    if (res.ok) {
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-      if (mode === 'new') {
-        router.push(`/admin/edit/${data.slug}`);
+      if (res.ok) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+        if (mode === 'new') {
+          router.push(`/admin/edit/${data.slug}`);
+        }
+        if (data.renamed) {
+          router.push(`/admin/edit/${data.slug}`);
+        }
+      } else {
+        setError(data.error || `Failed to save (HTTP ${res.status})`);
       }
-      if (data.renamed) {
-        router.push(`/admin/edit/${data.slug}`);
-      }
-    } else {
-      setError(data.error || 'Failed to save');
+    } catch (e) {
+      setSaving(false);
+      setError(e instanceof Error ? e.message : 'Network error while saving');
     }
   };
 
