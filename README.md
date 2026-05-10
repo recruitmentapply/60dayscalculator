@@ -17,7 +17,7 @@ A modern, SEO-optimized news blog built with Next.js. No database required - all
 - **Social Sharing** - Share buttons for Twitter, Facebook, LinkedIn, Email
 - **Breadcrumbs** - SEO-friendly breadcrumb navigation
 - **Reading Time** - Auto-calculated reading time and word count
-- **GitHub Actions** - Automated build and deploy pipeline
+- **Vercel Deployment** - Automatic builds and deploys on every push
 
 ## Quick Start
 
@@ -46,7 +46,7 @@ npm start
 node scripts/create-article.js --batch 15
 
 # Create a single article
-node scripts/create-article.js --title "Your Article Title" --category Technology --author sarah-mitchell
+node scripts/create-article.js --title "Your Article Title" --category Technology --author supraja
 
 # Create a featured article
 node scripts/create-article.js --title "Breaking News" --category World --featured
@@ -61,8 +61,8 @@ Create a `.md` file in `content/articles/` with this frontmatter:
 title: "Your Article Title"
 excerpt: "Brief description of the article"
 date: "2026-04-10T10:00:00.000Z"
-author: "Sarah Mitchell"
-authorSlug: "sarah-mitchell"
+author: "Supraja"
+authorSlug: "supraja"
 category: "Technology"
 tags: ["AI", "machine learning", "innovation"]
 featuredImage: "/images/articles/your-slug.jpg"
@@ -101,7 +101,7 @@ Your article content in Markdown...
 │   │   └── rss.xml/        # RSS feed
 │   ├── components/         # React components
 │   └── lib/                # Utilities, config, types
-└── .github/workflows/      # GitHub Actions CI/CD
+└── public/admin/            # Admin CMS dashboard
 ```
 
 ## SEO Features
@@ -121,22 +121,24 @@ Your article content in Markdown...
 - **Authoritativeness**: Source citations, fact-check badges
 - **Trustworthiness**: Editorial standards, corrections policy, transparent fact-checking
 
-## Authors
+## Author
 
 | Name | Role | Expertise |
 |------|------|-----------|
-| Sarah Mitchell | Senior Tech Editor | AI, Cybersecurity, Cloud |
-| Dr. James Chen | Health & Science Editor | Medical Research, Biotech |
-| Emily Rodriguez | Business & Finance Editor | Startups, Markets, Finance |
-| Michael Park | Lifestyle & Culture Editor | Travel, Food, Entertainment |
-| David Thompson | World Affairs Correspondent | Geopolitics, Diplomacy |
+| Supraja | Education Expert | B.Tech CSE, Education, 5+ years experience |
 
 ## Deployment
 
-The project includes GitHub Actions for automated building. Deploy to:
-- **Vercel**: `npx vercel` (recommended for Next.js)
-- **Netlify**: Configure build command as `npm run build`
-- **GitHub Pages**: Uncomment the deploy job in `.github/workflows/deploy.yml`
+This project is deployed on **Vercel** (recommended for Next.js).
+
+- Push to `main` branch → Vercel auto-builds and deploys
+- Every PR gets an automatic preview deployment
+- Custom domain: `60dayscalculator.com`
+
+### Admin CMS
+
+Access the admin dashboard at `/admin/` to create, edit, and delete articles.
+The admin uses GitHub API (Personal Access Token) to commit markdown files directly to the repo, which triggers Vercel to redeploy automatically.
 
 ## License
 

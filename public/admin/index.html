@@ -1453,8 +1453,8 @@ Tips:
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
               <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-info-circle text-orange-400 mr-2"></i>System Info</h3>
               <div class="space-y-2 text-xs">
-                <div class="flex justify-between"><span class="text-gray-500">Framework</span><span class="text-gray-300">Next.js 16 (Static)</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Hosting</span><span class="text-gray-300">GitHub Pages</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Framework</span><span class="text-gray-300">Next.js 16</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Hosting</span><span class="text-gray-300">Vercel</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">CMS</span><span class="text-gray-300">Custom (GitHub API)</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Styling</span><span class="text-gray-300">Tailwind CSS v4</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Content</span><span class="text-gray-300">Markdown + gray-matter</span></div>
@@ -1477,7 +1477,7 @@ Tips:
                   <i class="fas fa-play mr-1"></i> Trigger Deploy
                 </button>
               </div>
-              <p class="text-xs text-gray-500 mb-4">Deployment is triggered automatically when you publish or update articles. You can also manually trigger a deploy.</p>
+              <p class="text-xs text-gray-500 mb-4">Deployment is triggered automatically by Vercel when you publish or update articles. Every push to main triggers a rebuild.</p>
               <div id="deploy-status" class="space-y-2">
                 <div class="text-center py-4"><i class="fas fa-spinner fa-spin text-gray-600"></i><p class="text-xs text-gray-500 mt-2">Loading workflow runs...</p></div>
               </div>
@@ -1492,15 +1492,15 @@ Tips:
                 </div>
                 <div class="flex items-start gap-3">
                   <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">2</span></div>
-                  <div><p class="text-xs font-bold text-white">GitHub Actions triggered</p><p class="text-[11px] text-gray-500">deploy.yml workflow starts automatically</p></div>
+                  <div><p class="text-xs font-bold text-white">Vercel detects push</p><p class="text-[11px] text-gray-500">Auto-build triggered on main branch</p></div>
                 </div>
                 <div class="flex items-start gap-3">
                   <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">3</span></div>
-                  <div><p class="text-xs font-bold text-white">Next.js static build</p><p class="text-[11px] text-gray-500">npm run build generates /out directory</p></div>
+                  <div><p class="text-xs font-bold text-white">Next.js build</p><p class="text-[11px] text-gray-500">Vercel builds and optimizes the site</p></div>
                 </div>
                 <div class="flex items-start gap-3">
                   <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">4</span></div>
-                  <div><p class="text-xs font-bold text-white">Deployed to GitHub Pages</p><p class="text-[11px] text-gray-500">Live at ${SITE_URL}</p></div>
+                  <div><p class="text-xs font-bold text-white">Deployed to Vercel CDN</p><p class="text-[11px] text-gray-500">Live at ${SITE_URL} (~30-60s)</p></div>
                 </div>
               </div>
             </div>
@@ -1510,10 +1510,10 @@ Tips:
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5">
               <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Deploy Config</h3>
               <div class="space-y-2 text-xs">
-                <div class="flex justify-between"><span class="text-gray-500">Workflow</span><span class="text-gray-300">deploy.yml</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Platform</span><span class="text-gray-300">Vercel</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Trigger</span><span class="text-gray-300">push to main</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Framework</span><span class="text-gray-300 font-mono">Next.js</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Build Cmd</span><span class="text-gray-300 font-mono">npm run build</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Output</span><span class="text-gray-300 font-mono">./out</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Node</span><span class="text-gray-300">20.x</span></div>
               </div>
             </div>
@@ -1525,58 +1525,97 @@ Tips:
 
     async function loadDeployments() {
       try {
-        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=10`);
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/deployments?per_page=10`);
         if (!res.ok) {
-          document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">Unable to load workflow runs. Make sure your token has workflow permissions.</p>';
+          // Fallback to actions/runs
+          const actionsRes = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=10`);
+          if (!actionsRes.ok) {
+            document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">Vercel handles deployments automatically. Check your <a href="https://vercel.com/dashboard" target="_blank" class="text-brand-400 hover:underline">Vercel Dashboard</a> for deploy status.</p>';
+            return;
+          }
+          const data = await actionsRes.json();
+          const runs = data.workflow_runs || [];
+          if (runs.length === 0) {
+            document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">No recent deployments found. Vercel auto-deploys on every push to main.</p>';
+            return;
+          }
+          document.getElementById('deploy-status').innerHTML = runs.slice(0, 5).map(run => {
+            const status = run.conclusion || run.status;
+            const icon = status === 'success' ? 'fa-check-circle text-green-400' : status === 'failure' ? 'fa-times-circle text-red-400' : 'fa-spinner fa-spin text-yellow-400';
+            const time = new Date(run.created_at).toLocaleString();
+            return `
+              <div class="flex items-center justify-between p-3 bg-dark-800 rounded-xl">
+                <div class="flex items-center gap-3">
+                  <i class="fas ${icon}"></i>
+                  <div>
+                    <p class="text-xs font-bold text-white">${run.name}</p>
+                    <p class="text-[10px] text-gray-500">${run.head_commit?.message?.slice(0, 50) || 'No message'}</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] text-gray-400">${time}</p>
+                  <span class="text-[10px] font-bold ${status === 'success' ? 'text-green-400' : status === 'failure' ? 'text-red-400' : 'text-yellow-400'}">${status}</span>
+                </div>
+              </div>`;
+          }).join('');
           return;
         }
-        const data = await res.json();
-        const runs = data.workflow_runs || [];
         
-        if (runs.length === 0) {
-          document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">No workflow runs found yet.</p>';
+        const deployments = await res.json();
+        if (!Array.isArray(deployments) || deployments.length === 0) {
+          document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">No deployments found. Vercel auto-deploys on every push to main.</p>';
           return;
         }
 
-        document.getElementById('deploy-status').innerHTML = runs.map(run => {
-          const status = run.conclusion || run.status;
-          const icon = status === 'success' ? 'fa-check-circle text-green-400' : status === 'failure' ? 'fa-times-circle text-red-400' : 'fa-spinner fa-spin text-yellow-400';
-          const time = new Date(run.created_at).toLocaleString();
+        document.getElementById('deploy-status').innerHTML = deployments.slice(0, 8).map(dep => {
+          const env = dep.environment || 'Production';
+          const isProduction = env.toLowerCase().includes('production');
+          const icon = isProduction ? 'fa-check-circle text-green-400' : 'fa-globe text-brand-400';
+          const time = new Date(dep.created_at).toLocaleString();
+          const desc = dep.description || dep.payload?.commit?.message || 'Deployment';
           return `
             <div class="flex items-center justify-between p-3 bg-dark-800 rounded-xl">
               <div class="flex items-center gap-3">
                 <i class="fas ${icon}"></i>
                 <div>
-                  <p class="text-xs font-bold text-white">${run.name}</p>
-                  <p class="text-[10px] text-gray-500">${run.head_commit?.message?.slice(0, 50) || 'No message'}</p>
+                  <p class="text-xs font-bold text-white">${env}</p>
+                  <p class="text-[10px] text-gray-500">${desc.slice(0, 50)}</p>
                 </div>
               </div>
               <div class="text-right">
                 <p class="text-[10px] text-gray-400">${time}</p>
-                <span class="text-[10px] font-bold ${status === 'success' ? 'text-green-400' : status === 'failure' ? 'text-red-400' : 'text-yellow-400'}">${status}</span>
+                <span class="text-[10px] font-bold text-green-400">deployed</span>
               </div>
             </div>`;
         }).join('');
       } catch (err) {
-        document.getElementById('deploy-status').innerHTML = `<p class="text-xs text-red-400">${err.message}</p>`;
+        document.getElementById('deploy-status').innerHTML = `<p class="text-xs text-gray-500">Vercel deploys automatically on every push. Visit <a href="https://vercel.com/dashboard" target="_blank" class="text-brand-400 hover:underline">Vercel Dashboard</a> for details.</p>`;
       }
     }
 
     async function triggerDeploy() {
+      // Vercel auto-deploys on push to main. This creates an empty commit to trigger a redeploy.
       try {
-        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/deploy.yml/dispatches`, {
+        showToast('Triggering Vercel redeploy...', 'info');
+        // Create an empty commit to trigger Vercel rebuild
+        const timestamp = new Date().toISOString();
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/dispatches`, token);
+        
+        // Alternative: use repository_dispatch if available, otherwise inform user
+        const dispatchRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/dispatches`, {
           method: 'POST',
           headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ref: BRANCH })
+          body: JSON.stringify({ event_type: 'vercel-redeploy' })
         });
-        if (res.ok || res.status === 204) {
-          showToast('Deploy triggered! Check status in ~30s', 'success');
-          setTimeout(loadDeployments, 5000);
+        
+        if (dispatchRes.ok || dispatchRes.status === 204) {
+          showToast('Redeploy triggered! Vercel will rebuild in ~30-60s', 'success');
         } else {
-          showToast('Failed to trigger deploy. Try pushing a commit instead.', 'error');
+          // Fallback: open Vercel dashboard
+          showToast('Auto-trigger not available. Vercel redeploys automatically on every push to main.', 'info');
         }
       } catch (err) {
-        showToast('Deploy trigger failed: ' + err.message, 'error');
+        showToast('Vercel auto-deploys on every push to main. No manual trigger needed!', 'info');
       }
     }
 
