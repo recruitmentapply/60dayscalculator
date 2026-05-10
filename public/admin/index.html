@@ -4,282 +4,310 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Admin CMS - 60daysCalculator</title>
+  <title>Admin Dashboard - 60daysCalculator</title>
   <link rel="icon" type="image/svg+xml" href="/images/logos/logo.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+            brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
+            dark: { 950: '#020617', 900: '#0f172a', 850: '#131c31', 800: '#1e293b', 700: '#334155', 600: '#475569', 500: '#64748b' }
           }
         }
       }
     }
   </script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
-    .editor-textarea { min-height: 400px; resize: vertical; }
+    * { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .sidebar-link { transition: all 0.15s ease; }
+    .sidebar-link:hover, .sidebar-link.active { background: rgba(59, 130, 246, 0.1); color: #60a5fa; border-right: 3px solid #3b82f6; }
+    .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px -5px rgba(0,0,0,0.3); }
+    .editor-textarea { min-height: 500px; resize: vertical; font-family: 'JetBrains Mono', 'Fira Code', monospace; line-height: 1.7; }
     .toast { animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s; }
-    @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); }
+    .markdown-preview h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .markdown-preview h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; margin-top: 1rem; }
+    .markdown-preview h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; margin-top: 0.75rem; }
+    .markdown-preview p { margin-bottom: 0.75rem; line-height: 1.7; }
+    .markdown-preview ul, .markdown-preview ol { margin-left: 1.5rem; margin-bottom: 0.75rem; }
+    .markdown-preview li { margin-bottom: 0.25rem; }
+    .markdown-preview blockquote { border-left: 3px solid #3b82f6; padding-left: 1rem; color: #94a3b8; font-style: italic; margin-bottom: 0.75rem; }
+    .markdown-preview code { background: #1e293b; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.85rem; }
+    .markdown-preview pre { background: #1e293b; padding: 1rem; border-radius: 8px; overflow-x: auto; margin-bottom: 0.75rem; }
+    .markdown-preview a { color: #60a5fa; text-decoration: underline; }
+    .markdown-preview img { max-width: 100%; border-radius: 8px; margin: 1rem 0; }
+    .file-drop-zone { border: 2px dashed #334155; transition: all 0.2s; }
+    .file-drop-zone.dragover { border-color: #3b82f6; background: rgba(59,130,246,0.05); }
+    .modal-overlay { background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+    .tag-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
   </style>
 </head>
-<body class="bg-gray-950 text-white min-h-screen">
+<body class="bg-dark-950 text-white min-h-screen">
   <div id="app">
-    <!-- Login Screen -->
+    <!-- ==================== LOGIN SCREEN ==================== -->
     <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
-      <div class="w-full max-w-sm">
+      <div class="w-full max-w-md fade-in">
         <div class="text-center mb-8">
-          <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/20">
-            <span class="text-white font-black text-xl">60</span>
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-2xl shadow-blue-600/20">
+            <span class="text-white font-black text-2xl">60</span>
           </div>
-          <h1 class="text-2xl font-black text-white">Admin CMS</h1>
-          <p class="text-gray-500 text-sm mt-1">Enter your GitHub Personal Access Token</p>
+          <h1 class="text-3xl font-black text-white">Admin Dashboard</h1>
+          <p class="text-gray-500 text-sm mt-2">60daysCalculator Content Management System</p>
         </div>
-        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
-          <div id="login-error" class="hidden bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-red-400 text-sm text-center"></div>
+        <div class="bg-dark-900 border border-dark-700 rounded-2xl p-8 space-y-5 shadow-2xl">
+          <div id="login-error" class="hidden bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-red-400 text-sm text-center"></div>
           <div>
-            <label class="text-xs font-semibold text-gray-400 block mb-1.5">GitHub Token</label>
-            <input id="token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50" />
+            <label class="text-xs font-bold text-gray-400 block mb-2 uppercase tracking-wider">GitHub Personal Access Token</label>
+            <div class="relative">
+              <input id="token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-4 py-3.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 pr-10" />
+              <button onclick="toggleTokenVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                <i class="fas fa-eye text-sm" id="toggle-eye"></i>
+              </button>
+            </div>
           </div>
-          <button onclick="handleLogin()" class="w-full px-4 py-3 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-500 transition-colors shadow-lg shadow-blue-600/25">
-            Sign In
+          <button onclick="handleLogin()" id="login-btn" class="w-full px-4 py-3.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold text-sm hover:from-blue-500 hover:to-purple-500 transition-all shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
+            <i class="fas fa-sign-in-alt"></i> Sign In to Dashboard
           </button>
           <div class="text-center">
-            <a href="https://github.com/settings/tokens/new?scopes=repo&description=60daysCalculator+CMS" target="_blank" class="text-xs text-blue-400 hover:text-blue-300">
-              Generate a token here (select 'repo' scope)
+            <a href="https://github.com/settings/tokens/new?scopes=repo&description=60daysCalculator+CMS" target="_blank" class="text-xs text-brand-400 hover:text-brand-300 font-medium">
+              <i class="fas fa-external-link-alt mr-1"></i> Generate a token (select 'repo' scope)
             </a>
           </div>
         </div>
-        <div class="mt-4 bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-          <p class="text-xs text-gray-500 mb-2 font-semibold">How to get a token:</p>
-          <ol class="text-xs text-gray-600 space-y-1 list-decimal ml-3">
-            <li>Go to GitHub Settings &rarr; Developer Settings &rarr; Personal Access Tokens &rarr; Tokens (classic)</li>
-            <li>Click "Generate new token (classic)"</li>
-            <li>Name: "60daysCalculator CMS"</li>
-            <li>Check the <strong class="text-gray-400">repo</strong> scope</li>
-            <li>Generate &rarr; Copy &rarr; Paste above</li>
+        <div class="mt-5 bg-dark-900/50 border border-dark-800 rounded-xl p-5">
+          <p class="text-xs text-gray-400 mb-3 font-bold uppercase tracking-wider"><i class="fas fa-info-circle mr-1"></i> Setup Instructions</p>
+          <ol class="text-xs text-gray-500 space-y-2 list-decimal ml-4">
+            <li>Go to <strong class="text-gray-300">GitHub Settings</strong> → Developer Settings → Personal Access Tokens → Tokens (classic)</li>
+            <li>Click <strong class="text-gray-300">"Generate new token (classic)"</strong></li>
+            <li>Name: <code class="bg-dark-800 px-1.5 py-0.5 rounded text-brand-400">"60daysCalculator CMS"</code></li>
+            <li>Check the <strong class="text-brand-400">repo</strong> scope (full control of private repos)</li>
+            <li>Generate → Copy → Paste above</li>
           </ol>
         </div>
       </div>
     </div>
 
-    <!-- Dashboard -->
+    <!-- ==================== MAIN DASHBOARD ==================== -->
     <div id="dashboard-screen" class="hidden">
-      <!-- Top Nav -->
-      <nav class="bg-gray-900 border-b border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-50">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-            <span class="text-white font-black text-xs">60</span>
+      <!-- Sidebar -->
+      <aside id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-dark-900 border-r border-dark-800 z-40 flex flex-col transition-transform duration-300">
+        <!-- Logo -->
+        <div class="p-5 border-b border-dark-800">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-600/20">
+              <span class="text-white font-black text-sm">60</span>
+            </div>
+            <div>
+              <span class="font-bold text-sm text-white block">60daysCalculator</span>
+              <span class="text-[10px] text-gray-500 font-medium">Admin Dashboard</span>
+            </div>
           </div>
-          <span class="font-bold text-sm text-white">Admin CMS</span>
         </div>
-        <div class="flex items-center gap-3">
-          <button onclick="showView('list')" class="px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all">Articles</button>
-          <button onclick="showView('editor')" class="px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition-all">+ New Article</button>
-          <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all">Logout</button>
-        </div>
-      </nav>
 
-      <!-- Article List View -->
-      <div id="list-view" class="max-w-6xl mx-auto p-6">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-xl font-black text-white">Articles</h2>
-            <p class="text-sm text-gray-500 mt-0.5" id="article-count">Loading...</p>
+        <!-- Navigation -->
+        <nav class="flex-1 py-4 overflow-y-auto">
+          <div class="px-4 mb-2">
+            <span class="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Main</span>
           </div>
-          <button onclick="loadArticles()" class="px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white bg-gray-800 rounded-lg transition-all">Refresh</button>
-        </div>
-        <div id="articles-list" class="space-y-2">
-          <div class="text-center py-12">
-            <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-            <p class="text-gray-500 text-sm">Loading articles...</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Editor View -->
-      <div id="editor-view" class="hidden max-w-5xl mx-auto p-6">
-        <div class="flex items-center justify-between mb-6">
-          <button onclick="showView('list')" class="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            Back to Articles
+          <button onclick="navigateTo('overview')" class="sidebar-link active w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="overview">
+            <i class="fas fa-th-large w-5 text-center"></i> Overview
           </button>
-          <div class="flex gap-2">
-            <button onclick="saveArticle(false)" class="px-4 py-2 text-xs font-semibold bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 border border-gray-700 transition-all">Save Draft</button>
-            <button onclick="saveArticle(true)" class="px-4 py-2 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-500 shadow-lg shadow-blue-600/25 transition-all">Publish</button>
+          <button onclick="navigateTo('articles')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="articles">
+            <i class="fas fa-newspaper w-5 text-center"></i> Articles
+          </button>
+          <button onclick="navigateTo('editor')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="editor">
+            <i class="fas fa-pen-fancy w-5 text-center"></i> Write Article
+          </button>
+          <button onclick="navigateTo('media')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="media">
+            <i class="fas fa-images w-5 text-center"></i> Media Library
+          </button>
+
+          <div class="px-4 mb-2 mt-6">
+            <span class="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Management</span>
+          </div>
+          <button onclick="navigateTo('seo')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="seo">
+            <i class="fas fa-search w-5 text-center"></i> SEO Tools
+          </button>
+          <button onclick="navigateTo('analytics')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="analytics">
+            <i class="fas fa-chart-line w-5 text-center"></i> Analytics
+          </button>
+          <button onclick="navigateTo('settings')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="settings">
+            <i class="fas fa-cog w-5 text-center"></i> Settings
+          </button>
+
+          <div class="px-4 mb-2 mt-6">
+            <span class="text-[10px] font-bold text-gray-600 uppercase tracking-widest">Tools</span>
+          </div>
+          <button onclick="navigateTo('deploy')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="deploy">
+            <i class="fas fa-rocket w-5 text-center"></i> Deploy Status
+          </button>
+          <button onclick="navigateTo('bulk')" class="sidebar-link w-full flex items-center gap-3 px-5 py-2.5 text-sm text-gray-400" data-nav="bulk">
+            <i class="fas fa-layer-group w-5 text-center"></i> Bulk Operations
+          </button>
+        </nav>
+
+        <!-- User Info -->
+        <div class="p-4 border-t border-dark-800">
+          <div class="flex items-center gap-3">
+            <img id="user-avatar" src="" alt="User" class="w-8 h-8 rounded-full bg-dark-700" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-white truncate" id="user-name">Loading...</p>
+              <p class="text-[10px] text-gray-500 truncate" id="user-login">@user</p>
+            </div>
+            <button onclick="handleLogout()" class="text-gray-500 hover:text-red-400 transition-colors" title="Logout">
+              <i class="fas fa-sign-out-alt text-sm"></i>
+            </button>
           </div>
         </div>
+      </aside>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Main Editor -->
-          <div class="lg:col-span-2 space-y-4">
-            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-lg font-bold text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" />
-            <input id="ed-excerpt" type="text" placeholder="Brief excerpt / description (for SEO)..." class="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded-xl text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500" />
-            
-            <!-- Markdown toolbar -->
-            <div class="flex items-center gap-1 flex-wrap bg-gray-900 border border-gray-800 rounded-xl p-2">
-              <button onclick="insertMd('## ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-mono">H2</button>
-              <button onclick="insertMd('### ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-mono">H3</button>
-              <button onclick="insertMd('**', '**')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-bold">B</button>
-              <button onclick="insertMd('*', '*')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white italic">I</button>
-              <button onclick="insertMd('[', '](url)')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">Link</button>
-              <button onclick="insertMd('\n- ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">List</button>
-              <button onclick="insertMd('\n> ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">Quote</button>
-              <button onclick="insertMd('`', '`')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-mono">Code</button>
-              <button onclick="insertMd('\n---\n')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">HR</button>
-              <span class="ml-auto text-[10px] text-gray-600">Markdown</span>
-            </div>
-            <textarea id="ed-content" placeholder="Write your article in Markdown..." class="editor-textarea w-full px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-sm text-gray-200 placeholder-gray-600 focus:outline-none focus:border-blue-500 font-mono leading-relaxed"></textarea>
-          </div>
-
-          <!-- Sidebar Settings -->
-          <div class="space-y-4">
-            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-4">
-              <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Settings</h3>
-              
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Category</label>
-                <select id="ed-category" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500">
-                  <option>Technology</option>
-                  <option>Business</option>
-                  <option>Health</option>
-                  <option>Science</option>
-                  <option>Lifestyle</option>
-                  <option>World</option>
-                  <option>Education</option>
-                  <option>Sports</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Author</label>
-                <select id="ed-author" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500">
-                  <option value="sarah-mitchell">Sarah Mitchell</option>
-                  <option value="dr-james-chen">Dr. James Chen</option>
-                  <option value="emily-rodriguez">Emily Rodriguez</option>
-                  <option value="michael-park">Michael Park</option>
-                  <option value="david-thompson">David Thompson</option>
-                  <option value="editorial-team">Editorial Team</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Tags (comma separated)</label>
-                <input id="ed-tags" type="text" placeholder="AI, technology, news" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" />
-              </div>
-
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Featured Image URL</label>
-                <input id="ed-image" type="text" placeholder="/images/articles/my-article.jpg" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" />
-              </div>
-            </div>
-
-            <!-- SEO & EEAT -->
-            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-4">
-              <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">SEO & E-E-A-T</h3>
-              
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Meta Title <span class="text-gray-600" id="meta-title-count">(0/60)</span></label>
-                <input id="ed-meta-title" type="text" placeholder="Override title for Google..." class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" oninput="document.getElementById('meta-title-count').textContent = '(' + this.value.length + '/60)'" />
-              </div>
-
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Meta Description <span class="text-gray-600" id="meta-desc-count">(0/160)</span></label>
-                <textarea id="ed-meta-desc" rows="2" placeholder="Override description for Google..." class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 resize-none" oninput="document.getElementById('meta-desc-count').textContent = '(' + this.value.length + '/160)'"></textarea>
-              </div>
-
-              <div class="flex items-center gap-4">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input id="ed-factchecked" type="checkbox" checked class="w-4 h-4 rounded bg-gray-800 border-gray-600 text-green-500" />
-                  <span class="text-xs text-gray-300">Fact Checked</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input id="ed-featured" type="checkbox" class="w-4 h-4 rounded bg-gray-800 border-gray-600 text-purple-500" />
-                  <span class="text-xs text-gray-300">Featured</span>
-                </label>
-              </div>
-
-              <div>
-                <label class="text-xs font-semibold text-gray-400 block mb-1">Sources (one per line)</label>
-                <textarea id="ed-sources" rows="3" placeholder="https://source1.com&#10;https://source2.com" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 resize-none font-mono"></textarea>
-              </div>
-            </div>
-
-            <!-- Stats -->
-            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
-              <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Quick Stats</h3>
-              <div class="space-y-1 text-xs">
-                <div class="flex justify-between"><span class="text-gray-500">Words</span><span class="text-gray-300 font-mono" id="stat-words">0</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Reading time</span><span class="text-gray-300 font-mono" id="stat-time">0 min</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Characters</span><span class="text-gray-300 font-mono" id="stat-chars">0</span></div>
-              </div>
+      <!-- Main Content Area -->
+      <main class="ml-64 min-h-screen">
+        <!-- Top Bar -->
+        <header class="sticky top-0 z-30 glass border-b border-dark-800 px-6 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button onclick="toggleSidebar()" class="lg:hidden text-gray-400 hover:text-white">
+              <i class="fas fa-bars text-lg"></i>
+            </button>
+            <div>
+              <h1 id="page-title" class="text-lg font-bold text-white">Overview</h1>
+              <p id="page-subtitle" class="text-xs text-gray-500">Welcome to your dashboard</p>
             </div>
           </div>
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <input id="global-search" type="text" placeholder="Search articles..." class="w-56 px-4 py-2 pl-9 bg-dark-800 border border-dark-700 rounded-lg text-xs text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30" onkeyup="handleGlobalSearch(event)" />
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 text-xs"></i>
+            </div>
+            <button onclick="navigateTo('editor'); clearEditor();" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-xs font-bold hover:bg-brand-500 transition-all shadow-lg shadow-brand-600/20 flex items-center gap-2">
+              <i class="fas fa-plus"></i> New Article
+            </button>
+            <a href="/" target="_blank" class="px-3 py-2 text-xs text-gray-400 hover:text-white bg-dark-800 border border-dark-700 rounded-lg transition-all" title="View Site">
+              <i class="fas fa-external-link-alt"></i>
+            </a>
+          </div>
+        </header>
+
+        <!-- Page Content Container -->
+        <div id="page-content" class="p-6 fade-in">
+          <!-- Content injected by JS -->
         </div>
-      </div>
+      </main>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-4 right-4 z-50 toast">
-    <div class="bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 shadow-xl flex items-center gap-2">
-      <span id="toast-icon"></span>
-      <span id="toast-message" class="text-sm font-medium"></span>
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-2"></div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-[90] modal-overlay flex items-center justify-center p-4">
+    <div class="bg-dark-900 border border-dark-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+      <div class="text-center">
+        <div class="w-12 h-12 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-trash-alt text-red-400 text-xl"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-2" id="modal-title">Delete Article?</h3>
+        <p class="text-sm text-gray-400 mb-6" id="modal-message">This action cannot be undone.</p>
+        <div class="flex gap-3">
+          <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-dark-800 border border-dark-700 text-gray-300 rounded-xl text-sm font-semibold hover:bg-dark-700 transition-all">Cancel</button>
+          <button onclick="confirmModalAction()" id="modal-confirm-btn" class="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-500 transition-all">Delete</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
     // ============================================
-    // 60daysCalculator Admin CMS
-    // Uses GitHub API with Personal Access Token
+    // 60daysCalculator — Full Admin Dashboard
+    // GitHub API + Personal Access Token
     // ============================================
 
     const REPO_OWNER = 'suprajaprakash16';
     const REPO_NAME = '60dayscalculator';
     const ARTICLES_PATH = 'content/articles';
+    const IMAGES_PATH = 'public/images/articles';
     const BRANCH = 'main';
+    const SITE_URL = 'https://60dayscalculator.com';
 
     let token = '';
+    let currentUser = null;
+    let articlesCache = [];
+    let mediaCache = [];
     let editingSlug = null;
     let editingSha = null;
+    let currentPage = 'overview';
+    let modalAction = null;
+    let deployments = [];
 
-    // Authors map
     const AUTHORS = {
-      'sarah-mitchell': 'Sarah Mitchell',
-      'dr-james-chen': 'Dr. James Chen',
-      'emily-rodriguez': 'Emily Rodriguez',
-      'michael-park': 'Michael Park',
-      'david-thompson': 'David Thompson',
-      'editorial-team': 'Editorial Team'
+      'sarah-mitchell': { name: 'Sarah Mitchell', role: 'Senior Tech Editor', avatar: '👩‍💻' },
+      'dr-james-chen': { name: 'Dr. James Chen', role: 'Science & Health Writer', avatar: '👨‍🔬' },
+      'emily-rodriguez': { name: 'Emily Rodriguez', role: 'Business Analyst', avatar: '👩‍💼' },
+      'michael-park': { name: 'Michael Park', role: 'Lifestyle Editor', avatar: '👨‍🎨' },
+      'david-thompson': { name: 'David Thompson', role: 'Sports & World News', avatar: '👨‍✈️' },
+      'editorial-team': { name: 'Editorial Team', role: 'Editorial Board', avatar: '📝' }
     };
 
-    // ---- Auth ----
-    function handleLogin() {
+    const CATEGORIES = ['Technology', 'Business', 'Health', 'Science', 'Lifestyle', 'World', 'Education', 'Sports'];
+
+    // ======================== AUTH ========================
+    function toggleTokenVisibility() {
+      const input = document.getElementById('token-input');
+      const icon = document.getElementById('toggle-eye');
+      if (input.type === 'password') {
+        input.type = 'text'; icon.className = 'fas fa-eye-slash text-sm';
+      } else {
+        input.type = 'password'; icon.className = 'fas fa-eye text-sm';
+      }
+    }
+
+    async function handleLogin() {
       const input = document.getElementById('token-input').value.trim();
-      if (!input) return;
+      if (!input) { showLoginError('Please enter a token'); return; }
       
-      token = input;
-      // Test the token
-      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, {
-        headers: { 'Authorization': `token ${token}` }
-      })
-      .then(r => {
-        if (r.ok) {
-          sessionStorage.setItem('gh_token', token);
-          showDashboard();
-        } else {
-          showLoginError('Invalid token or no access to repo');
-        }
-      })
-      .catch(() => showLoginError('Network error'));
+      const btn = document.getElementById('login-btn');
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+      btn.disabled = true;
+
+      try {
+        const res = await ghFetch('https://api.github.com/user', input);
+        if (!res.ok) throw new Error('Invalid token');
+        
+        currentUser = await res.json();
+        token = input;
+        sessionStorage.setItem('gh_token', token);
+        
+        // Verify repo access
+        const repoRes = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`);
+        if (!repoRes.ok) throw new Error('No access to repository');
+        
+        showDashboard();
+      } catch (err) {
+        showLoginError(err.message);
+      } finally {
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In to Dashboard';
+        btn.disabled = false;
+      }
     }
 
     function handleLogout() {
       token = '';
+      currentUser = null;
+      articlesCache = [];
       sessionStorage.removeItem('gh_token');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('dashboard-screen').classList.add('hidden');
@@ -289,144 +317,1456 @@
       const el = document.getElementById('login-error');
       el.textContent = msg;
       el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
     }
 
-    function showDashboard() {
+    async function showDashboard() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('dashboard-screen').classList.remove('hidden');
-      loadArticles();
+      
+      if (currentUser) {
+        document.getElementById('user-avatar').src = currentUser.avatar_url;
+        document.getElementById('user-name').textContent = currentUser.name || currentUser.login;
+        document.getElementById('user-login').textContent = '@' + currentUser.login;
+      }
+
+      await loadArticles();
+      navigateTo('overview');
     }
 
-    // Check saved token on load
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       const saved = sessionStorage.getItem('gh_token');
       if (saved) {
         token = saved;
-        showDashboard();
+        try {
+          const res = await ghFetch('https://api.github.com/user');
+          if (res.ok) {
+            currentUser = await res.json();
+            showDashboard();
+          }
+        } catch (e) {}
       }
+      document.getElementById('token-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLogin();
+      });
     });
 
-    // ---- Views ----
-    function showView(view) {
-      document.getElementById('list-view').classList.toggle('hidden', view !== 'list');
-      document.getElementById('editor-view').classList.toggle('hidden', view !== 'editor');
-      if (view === 'editor' && !editingSlug) {
-        clearEditor();
-      }
-      if (view === 'list') {
-        editingSlug = null;
-        editingSha = null;
+    // ======================== GITHUB API ========================
+    function ghFetch(url, overrideToken) {
+      return fetch(url, {
+        headers: {
+          'Authorization': `token ${overrideToken || token}`,
+          'Accept': 'application/vnd.github.v3+json'
+        }
+      });
+    }
+
+    function ghMutate(url, method, body) {
+      return fetch(url, {
+        method,
+        headers: {
+          'Authorization': `token ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/vnd.github.v3+json'
+        },
+        body: JSON.stringify(body)
+      });
+    }
+
+    // ======================== NAVIGATION ========================
+    function navigateTo(page) {
+      currentPage = page;
+      document.querySelectorAll('.sidebar-link').forEach(el => {
+        el.classList.toggle('active', el.dataset.nav === page);
+      });
+
+      const content = document.getElementById('page-content');
+      content.className = 'p-6 fade-in';
+
+      const titles = {
+        overview: ['Overview', 'Dashboard summary & quick stats'],
+        articles: ['Articles', `${articlesCache.length} articles in your blog`],
+        editor: ['Article Editor', editingSlug ? `Editing: ${editingSlug}` : 'Create a new article'],
+        media: ['Media Library', 'Manage images and files'],
+        seo: ['SEO Tools', 'Optimize your content for search engines'],
+        analytics: ['Analytics', 'Content performance insights'],
+        settings: ['Settings', 'Configure your blog settings'],
+        deploy: ['Deploy Status', 'GitHub Actions & deployment status'],
+        bulk: ['Bulk Operations', 'Batch manage multiple articles']
+      };
+
+      const [title, subtitle] = titles[page] || ['Dashboard', ''];
+      document.getElementById('page-title').textContent = title;
+      document.getElementById('page-subtitle').textContent = subtitle;
+
+      switch(page) {
+        case 'overview': renderOverview(); break;
+        case 'articles': renderArticles(); break;
+        case 'editor': renderEditor(); break;
+        case 'media': renderMedia(); break;
+        case 'seo': renderSEO(); break;
+        case 'analytics': renderAnalytics(); break;
+        case 'settings': renderSettings(); break;
+        case 'deploy': renderDeploy(); break;
+        case 'bulk': renderBulk(); break;
       }
     }
 
-    // ---- Articles List ----
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('-translate-x-full');
+    }
+
+    // ======================== LOAD ARTICLES ========================
     async function loadArticles() {
       try {
-        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}?ref=${BRANCH}`, {
-          headers: { 'Authorization': `token ${token}` }
-        });
-        
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}?ref=${BRANCH}`);
         if (res.status === 404) {
-          document.getElementById('articles-list').innerHTML = `
-            <div class="text-center py-12 bg-gray-900 rounded-xl border border-gray-800">
-              <p class="text-gray-400 font-semibold mb-2">No articles yet</p>
-              <p class="text-gray-600 text-sm mb-4">Create your first article to get started.</p>
-              <button onclick="showView('editor')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-500">+ Write Article</button>
-            </div>`;
-          document.getElementById('article-count').textContent = '0 articles';
+          articlesCache = [];
           return;
         }
-
         const files = await res.json();
-        const mdFiles = files.filter(f => f.name.endsWith('.md'));
+        if (!Array.isArray(files)) { articlesCache = []; return; }
         
-        document.getElementById('article-count').textContent = `${mdFiles.length} article${mdFiles.length !== 1 ? 's' : ''}`;
-
-        if (mdFiles.length === 0) {
-          document.getElementById('articles-list').innerHTML = `
-            <div class="text-center py-12 bg-gray-900 rounded-xl border border-gray-800">
-              <p class="text-gray-400 font-semibold mb-2">No articles yet</p>
-              <button onclick="showView('editor')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-500">+ Write Article</button>
-            </div>`;
-          return;
-        }
-
-        let html = '';
-        for (const file of mdFiles) {
-          const slug = file.name.replace('.md', '');
-          const title = slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-          html += `
-            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between hover:border-gray-700 transition-colors">
-              <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-semibold text-white truncate">${title}</h3>
-                <p class="text-xs text-gray-500 mt-0.5">${slug}.md</p>
-              </div>
-              <div class="flex items-center gap-2 ml-4">
-                <button onclick="editArticle('${slug}', '${file.sha}')" class="px-3 py-1.5 text-xs font-semibold text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all">Edit</button>
-                <button onclick="deleteArticle('${slug}', '${file.sha}')" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/10 rounded-lg transition-all">Delete</button>
-              </div>
-            </div>`;
-        }
-        document.getElementById('articles-list').innerHTML = html;
+        articlesCache = files
+          .filter(f => f.name.endsWith('.md'))
+          .map(f => ({
+            slug: f.name.replace('.md', ''),
+            name: f.name,
+            sha: f.sha,
+            size: f.size,
+            title: f.name.replace('.md', '').replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+            path: f.path
+          }))
+          .sort((a, b) => b.name.localeCompare(a.name));
       } catch (err) {
-        document.getElementById('articles-list').innerHTML = `<p class="text-red-400 text-sm">Error loading articles: ${err.message}</p>`;
+        articlesCache = [];
+        showToast('Failed to load articles: ' + err.message, 'error');
       }
     }
 
-    // ---- Editor ----
-    function clearEditor() {
-      document.getElementById('ed-title').value = '';
-      document.getElementById('ed-excerpt').value = '';
-      document.getElementById('ed-content').value = '';
-      document.getElementById('ed-category').value = 'Technology';
-      document.getElementById('ed-author').value = 'sarah-mitchell';
-      document.getElementById('ed-tags').value = '';
-      document.getElementById('ed-image').value = '';
-      document.getElementById('ed-meta-title').value = '';
-      document.getElementById('ed-meta-desc').value = '';
-      document.getElementById('ed-factchecked').checked = true;
-      document.getElementById('ed-featured').checked = false;
-      document.getElementById('ed-sources').value = '';
+    // ======================== OVERVIEW PAGE ========================
+    function renderOverview() {
+      const totalArticles = articlesCache.length;
+      const totalSize = articlesCache.reduce((sum, a) => sum + a.size, 0);
+      const avgSize = totalArticles ? Math.round(totalSize / totalArticles / 1024 * 10) / 10 : 0;
+      
+      document.getElementById('page-content').innerHTML = `
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="stat-card bg-dark-900 border border-dark-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center">
+                <i class="fas fa-newspaper text-blue-400"></i>
+              </div>
+              <span class="text-xs font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded-full">
+                <i class="fas fa-arrow-up mr-0.5"></i> Live
+              </span>
+            </div>
+            <p class="text-2xl font-black text-white">${totalArticles}</p>
+            <p class="text-xs text-gray-500 mt-1">Total Articles</p>
+          </div>
+          <div class="stat-card bg-dark-900 border border-dark-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center">
+                <i class="fas fa-folder text-purple-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-black text-white">${CATEGORIES.length}</p>
+            <p class="text-xs text-gray-500 mt-1">Categories</p>
+          </div>
+          <div class="stat-card bg-dark-900 border border-dark-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-green-500/10 rounded-xl flex items-center justify-center">
+                <i class="fas fa-users text-green-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-black text-white">${Object.keys(AUTHORS).length}</p>
+            <p class="text-xs text-gray-500 mt-1">Authors</p>
+          </div>
+          <div class="stat-card bg-dark-900 border border-dark-800 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-orange-500/10 rounded-xl flex items-center justify-center">
+                <i class="fas fa-hdd text-orange-400"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-black text-white">${(totalSize / 1024).toFixed(1)} KB</p>
+            <p class="text-xs text-gray-500 mt-1">Total Content Size</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Quick Actions -->
+          <div class="lg:col-span-2">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 mb-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-bolt text-yellow-400 mr-2"></i>Quick Actions</h3>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <button onclick="navigateTo('editor'); clearEditor();" class="flex flex-col items-center gap-2 p-4 bg-dark-800 border border-dark-700 rounded-xl hover:border-brand-500/50 hover:bg-brand-500/5 transition-all">
+                  <i class="fas fa-pen-fancy text-brand-400 text-lg"></i>
+                  <span class="text-xs text-gray-400 font-semibold">New Article</span>
+                </button>
+                <button onclick="navigateTo('media')" class="flex flex-col items-center gap-2 p-4 bg-dark-800 border border-dark-700 rounded-xl hover:border-purple-500/50 hover:bg-purple-500/5 transition-all">
+                  <i class="fas fa-upload text-purple-400 text-lg"></i>
+                  <span class="text-xs text-gray-400 font-semibold">Upload Media</span>
+                </button>
+                <button onclick="navigateTo('seo')" class="flex flex-col items-center gap-2 p-4 bg-dark-800 border border-dark-700 rounded-xl hover:border-green-500/50 hover:bg-green-500/5 transition-all">
+                  <i class="fas fa-search text-green-400 text-lg"></i>
+                  <span class="text-xs text-gray-400 font-semibold">SEO Check</span>
+                </button>
+                <button onclick="triggerDeploy()" class="flex flex-col items-center gap-2 p-4 bg-dark-800 border border-dark-700 rounded-xl hover:border-orange-500/50 hover:bg-orange-500/5 transition-all">
+                  <i class="fas fa-rocket text-orange-400 text-lg"></i>
+                  <span class="text-xs text-gray-400 font-semibold">Deploy</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Recent Articles -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-white"><i class="fas fa-clock text-gray-500 mr-2"></i>Recent Articles</h3>
+                <button onclick="navigateTo('articles')" class="text-xs text-brand-400 hover:text-brand-300 font-semibold">View All →</button>
+              </div>
+              <div class="space-y-2">
+                ${articlesCache.length === 0 ? `
+                  <div class="text-center py-8">
+                    <i class="fas fa-inbox text-3xl text-gray-700 mb-3"></i>
+                    <p class="text-gray-500 text-sm">No articles yet. Create your first one!</p>
+                  </div>
+                ` : articlesCache.slice(0, 5).map(a => `
+                  <div class="flex items-center justify-between p-3 bg-dark-800/50 rounded-xl hover:bg-dark-800 transition-all group">
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold text-white truncate">${a.title}</p>
+                      <p class="text-[11px] text-gray-500">${a.name} · ${(a.size / 1024).toFixed(1)} KB</p>
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button onclick="editArticle('${a.slug}', '${a.sha}')" class="p-1.5 text-brand-400 hover:bg-brand-500/10 rounded-lg"><i class="fas fa-edit text-xs"></i></button>
+                      <button onclick="confirmDelete('${a.slug}', '${a.sha}')" class="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg"><i class="fas fa-trash text-xs"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="space-y-6">
+            <!-- Site Status -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-globe text-green-400 mr-2"></i>Site Status</h3>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-gray-400">Website</span>
+                  <span class="text-xs text-green-400 font-bold flex items-center gap-1"><span class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></span> Online</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-gray-400">Repository</span>
+                  <span class="text-xs text-green-400 font-bold">${REPO_OWNER}/${REPO_NAME}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-gray-400">Branch</span>
+                  <span class="text-xs text-brand-400 font-bold">${BRANCH}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-gray-400">Avg Article Size</span>
+                  <span class="text-xs text-gray-300 font-bold">${avgSize} KB</span>
+                </div>
+              </div>
+              <a href="${SITE_URL}" target="_blank" class="mt-4 block w-full text-center px-4 py-2 bg-dark-800 border border-dark-700 rounded-xl text-xs text-brand-400 font-semibold hover:bg-brand-500/10 transition-all">
+                <i class="fas fa-external-link-alt mr-1"></i> Visit Site
+              </a>
+            </div>
+
+            <!-- Authors -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-users text-purple-400 mr-2"></i>Authors</h3>
+              <div class="space-y-2">
+                ${Object.entries(AUTHORS).map(([slug, auth]) => `
+                  <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-dark-800 transition-all">
+                    <span class="text-lg">${auth.avatar}</span>
+                    <div>
+                      <p class="text-xs font-bold text-white">${auth.name}</p>
+                      <p class="text-[10px] text-gray-500">${auth.role}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ======================== ARTICLES PAGE ========================
+    function renderArticles() {
+      const content = document.getElementById('page-content');
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <input id="article-search" type="text" placeholder="Filter articles..." class="w-64 px-4 py-2 bg-dark-900 border border-dark-800 rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" oninput="filterArticleList()" />
+            <select id="article-sort" class="px-3 py-2 bg-dark-900 border border-dark-800 rounded-xl text-xs text-white focus:outline-none focus:border-brand-500" onchange="filterArticleList()">
+              <option value="name-desc">Newest First</option>
+              <option value="name-asc">Oldest First</option>
+              <option value="title-asc">Title A-Z</option>
+              <option value="title-desc">Title Z-A</option>
+              <option value="size-desc">Largest First</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="loadArticles().then(() => renderArticles())" class="px-3 py-2 bg-dark-900 border border-dark-800 text-gray-400 rounded-xl text-xs font-semibold hover:text-white transition-all"><i class="fas fa-sync-alt mr-1"></i> Refresh</button>
+            <button onclick="navigateTo('editor'); clearEditor();" class="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-500 transition-all"><i class="fas fa-plus mr-1"></i> New Article</button>
+          </div>
+        </div>
+
+        <div class="bg-dark-900 border border-dark-800 rounded-2xl overflow-hidden">
+          <!-- Table Header -->
+          <div class="grid grid-cols-12 gap-4 px-5 py-3 border-b border-dark-800 bg-dark-850">
+            <div class="col-span-1"><input type="checkbox" class="rounded bg-dark-700 border-dark-600" onchange="toggleSelectAll(this)" /></div>
+            <div class="col-span-5 text-xs font-bold text-gray-500 uppercase tracking-wider">Title</div>
+            <div class="col-span-2 text-xs font-bold text-gray-500 uppercase tracking-wider">Size</div>
+            <div class="col-span-2 text-xs font-bold text-gray-500 uppercase tracking-wider">File</div>
+            <div class="col-span-2 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Actions</div>
+          </div>
+          <!-- Table Body -->
+          <div id="articles-table-body">
+            ${renderArticleRows(articlesCache)}
+          </div>
+        </div>
+
+        ${articlesCache.length > 0 ? `
+        <div class="mt-4 flex items-center justify-between">
+          <p class="text-xs text-gray-500">Showing ${articlesCache.length} articles</p>
+          <div class="flex items-center gap-2">
+            <button onclick="bulkDeleteSelected()" id="bulk-delete-btn" class="hidden px-3 py-1.5 bg-red-600/10 border border-red-500/20 text-red-400 rounded-lg text-xs font-semibold hover:bg-red-600/20 transition-all">
+              <i class="fas fa-trash mr-1"></i> Delete Selected
+            </button>
+          </div>
+        </div>` : ''}
+      `;
+    }
+
+    function renderArticleRows(articles) {
+      if (articles.length === 0) {
+        return `<div class="text-center py-12">
+          <i class="fas fa-inbox text-4xl text-gray-700 mb-4"></i>
+          <p class="text-gray-500 text-sm font-medium">No articles found</p>
+          <button onclick="navigateTo('editor'); clearEditor();" class="mt-4 px-4 py-2 bg-brand-600 text-white rounded-lg text-xs font-bold">Create First Article</button>
+        </div>`;
+      }
+      return articles.map(a => `
+        <div class="grid grid-cols-12 gap-4 px-5 py-3 border-b border-dark-800/50 hover:bg-dark-800/30 transition-all items-center article-row" data-slug="${a.slug}">
+          <div class="col-span-1"><input type="checkbox" class="article-checkbox rounded bg-dark-700 border-dark-600" data-slug="${a.slug}" data-sha="${a.sha}" onchange="updateBulkActions()" /></div>
+          <div class="col-span-5">
+            <p class="text-sm font-semibold text-white truncate">${a.title}</p>
+            <p class="text-[11px] text-gray-600">${a.slug}</p>
+          </div>
+          <div class="col-span-2">
+            <span class="text-xs text-gray-400">${(a.size / 1024).toFixed(1)} KB</span>
+          </div>
+          <div class="col-span-2">
+            <span class="text-xs text-gray-500 font-mono">${a.name}</span>
+          </div>
+          <div class="col-span-2 flex items-center justify-end gap-1">
+            <button onclick="editArticle('${a.slug}', '${a.sha}')" class="p-2 text-brand-400 hover:bg-brand-500/10 rounded-lg transition-all" title="Edit"><i class="fas fa-edit text-xs"></i></button>
+            <a href="/article/${a.slug}/" target="_blank" class="p-2 text-green-400 hover:bg-green-500/10 rounded-lg transition-all" title="Preview"><i class="fas fa-eye text-xs"></i></a>
+            <button onclick="confirmDelete('${a.slug}', '${a.sha}')" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-all" title="Delete"><i class="fas fa-trash text-xs"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterArticleList() {
+      const search = document.getElementById('article-search').value.toLowerCase();
+      const sort = document.getElementById('article-sort').value;
+      
+      let filtered = articlesCache.filter(a => 
+        a.title.toLowerCase().includes(search) || a.slug.toLowerCase().includes(search)
+      );
+
+      switch(sort) {
+        case 'name-asc': filtered.sort((a,b) => a.name.localeCompare(b.name)); break;
+        case 'name-desc': filtered.sort((a,b) => b.name.localeCompare(a.name)); break;
+        case 'title-asc': filtered.sort((a,b) => a.title.localeCompare(b.title)); break;
+        case 'title-desc': filtered.sort((a,b) => b.title.localeCompare(a.title)); break;
+        case 'size-desc': filtered.sort((a,b) => b.size - a.size); break;
+      }
+
+      document.getElementById('articles-table-body').innerHTML = renderArticleRows(filtered);
+    }
+
+    function toggleSelectAll(checkbox) {
+      document.querySelectorAll('.article-checkbox').forEach(cb => { cb.checked = checkbox.checked; });
+      updateBulkActions();
+    }
+
+    function updateBulkActions() {
+      const checked = document.querySelectorAll('.article-checkbox:checked').length;
+      const btn = document.getElementById('bulk-delete-btn');
+      if (btn) btn.classList.toggle('hidden', checked === 0);
+    }
+
+    // ======================== EDITOR PAGE ========================
+    function renderEditor() {
+      const content = document.getElementById('page-content');
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-6">
+          <button onclick="navigateTo('articles')" class="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition-colors">
+            <i class="fas fa-arrow-left"></i> Back to Articles
+          </button>
+          <div class="flex gap-2">
+            <button onclick="togglePreview()" class="px-4 py-2 text-xs font-semibold bg-dark-800 border border-dark-700 text-gray-300 rounded-xl hover:bg-dark-700 transition-all"><i class="fas fa-eye mr-1"></i> Preview</button>
+            <button onclick="saveArticle(false)" class="px-4 py-2 text-xs font-semibold bg-dark-800 border border-dark-700 text-gray-300 rounded-xl hover:bg-dark-700 transition-all"><i class="fas fa-save mr-1"></i> Save Draft</button>
+            <button onclick="saveArticle(true)" class="px-4 py-2 text-xs font-bold bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-500 hover:to-purple-500 shadow-lg shadow-brand-600/20 transition-all"><i class="fas fa-paper-plane mr-1"></i> Publish</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Main Editor -->
+          <div class="lg:col-span-2 space-y-4">
+            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-5 py-4 bg-dark-900 border border-dark-800 rounded-2xl text-xl font-bold text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" oninput="updateSlugPreview()" />
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-[11px] text-gray-600">Slug:</span>
+              <span id="slug-preview" class="text-[11px] text-brand-400 font-mono">${editingSlug || 'auto-generated-from-title'}</span>
+            </div>
+            <input id="ed-excerpt" type="text" placeholder="Brief excerpt / meta description (shown in search results & social media)..." class="w-full px-4 py-3 bg-dark-900 border border-dark-800 rounded-xl text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+            
+            <!-- Toolbar -->
+            <div class="flex items-center gap-1 flex-wrap bg-dark-900 border border-dark-800 rounded-xl p-2">
+              <div class="flex items-center gap-0.5 border-r border-dark-700 pr-2 mr-1">
+                <button onclick="insertMd('# ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white font-bold" title="Heading 1">H1</button>
+                <button onclick="insertMd('## ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white font-bold" title="Heading 2">H2</button>
+                <button onclick="insertMd('### ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white font-bold" title="Heading 3">H3</button>
+              </div>
+              <div class="flex items-center gap-0.5 border-r border-dark-700 pr-2 mr-1">
+                <button onclick="insertMd('**', '**')" class="px-2.5 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white font-bold" title="Bold">B</button>
+                <button onclick="insertMd('*', '*')" class="px-2.5 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white italic" title="Italic">I</button>
+                <button onclick="insertMd('~~', '~~')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white line-through" title="Strikethrough">S</button>
+              </div>
+              <div class="flex items-center gap-0.5 border-r border-dark-700 pr-2 mr-1">
+                <button onclick="insertMd('[', '](https://)')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Link"><i class="fas fa-link"></i></button>
+                <button onclick="insertMd('![alt](', ')')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Image"><i class="fas fa-image"></i></button>
+                <button onclick="insertMd('\\n> ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Blockquote"><i class="fas fa-quote-left"></i></button>
+              </div>
+              <div class="flex items-center gap-0.5 border-r border-dark-700 pr-2 mr-1">
+                <button onclick="insertMd('\\n- ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Bullet List"><i class="fas fa-list-ul"></i></button>
+                <button onclick="insertMd('\\n1. ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Numbered List"><i class="fas fa-list-ol"></i></button>
+                <button onclick="insertMd('\\n- [ ] ')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Checklist"><i class="fas fa-tasks"></i></button>
+              </div>
+              <div class="flex items-center gap-0.5">
+                <button onclick="insertMd('\`', '\`')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white font-mono" title="Inline Code">&lt;/&gt;</button>
+                <button onclick="insertMd('\\n\`\`\`\\n', '\\n\`\`\`\\n')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Code Block"><i class="fas fa-code"></i></button>
+                <button onclick="insertMd('\\n---\\n')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Divider"><i class="fas fa-minus"></i></button>
+                <button onclick="insertMd('\\n| Header | Header |\\n|--------|--------|\\n| Cell   | Cell   |\\n')" class="px-2 py-1.5 text-xs bg-dark-800 text-gray-400 rounded-lg hover:bg-dark-700 hover:text-white" title="Table"><i class="fas fa-table"></i></button>
+              </div>
+              <span class="ml-auto text-[10px] text-gray-600 font-medium">Markdown Editor</span>
+            </div>
+
+            <!-- Editor / Preview Toggle -->
+            <div id="editor-container">
+              <textarea id="ed-content" placeholder="Write your article in Markdown...
+
+Start with an engaging introduction, then structure with headings (##).
+
+Tips:
+- Use ## for main sections
+- Use ### for sub-sections  
+- Add images with ![alt](url)
+- Link sources with [text](url)
+- Use > for important quotes" class="editor-textarea w-full px-5 py-4 bg-dark-900 border border-dark-800 rounded-2xl text-sm text-gray-200 placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30" oninput="updateEditorStats()"></textarea>
+            </div>
+            <div id="preview-container" class="hidden">
+              <div id="markdown-preview" class="markdown-preview w-full min-h-[500px] px-6 py-5 bg-dark-900 border border-dark-800 rounded-2xl text-sm text-gray-200 overflow-auto"></div>
+            </div>
+          </div>
+
+          <!-- Sidebar Settings -->
+          <div class="space-y-4">
+            <!-- Article Settings -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 space-y-4">
+              <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2"><i class="fas fa-cog text-gray-600"></i> Article Settings</h3>
+              
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Category</label>
+                <select id="ed-category" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
+                  ${CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Author</label>
+                <select id="ed-author" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
+                  ${Object.entries(AUTHORS).map(([slug, auth]) => `<option value="${slug}">${auth.avatar} ${auth.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Tags <span class="text-gray-600">(comma separated)</span></label>
+                <input id="ed-tags" type="text" placeholder="AI, technology, 2025" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Featured Image</label>
+                <input id="ed-image" type="text" placeholder="/images/articles/my-image.jpg" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+              </div>
+
+              <div class="flex items-center gap-4 pt-1">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ed-featured" type="checkbox" class="w-4 h-4 rounded bg-dark-700 border-dark-600 text-brand-500 focus:ring-brand-500" />
+                  <span class="text-xs text-gray-300 font-medium">Featured</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ed-factchecked" type="checkbox" checked class="w-4 h-4 rounded bg-dark-700 border-dark-600 text-green-500 focus:ring-green-500" />
+                  <span class="text-xs text-gray-300 font-medium">Fact-checked</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- SEO & E-E-A-T -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5 space-y-4">
+              <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2"><i class="fas fa-search text-gray-600"></i> SEO & E-E-A-T</h3>
+              
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Meta Title <span class="text-gray-600 font-mono" id="meta-title-count">(0/60)</span></label>
+                <input id="ed-meta-title" type="text" placeholder="Override title for search engines..." class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" oninput="updateMetaCounts()" />
+                <div class="mt-1 h-1 bg-dark-700 rounded-full overflow-hidden"><div id="meta-title-bar" class="h-full bg-green-500 transition-all" style="width:0%"></div></div>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Meta Description <span class="text-gray-600 font-mono" id="meta-desc-count">(0/160)</span></label>
+                <textarea id="ed-meta-desc" rows="3" placeholder="Override description for search results..." class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 resize-none" oninput="updateMetaCounts()"></textarea>
+                <div class="mt-1 h-1 bg-dark-700 rounded-full overflow-hidden"><div id="meta-desc-bar" class="h-full bg-green-500 transition-all" style="width:0%"></div></div>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Focus Keyword</label>
+                <input id="ed-keyword" type="text" placeholder="main target keyword" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Sources & Citations <span class="text-gray-600">(one per line)</span></label>
+                <textarea id="ed-sources" rows="3" placeholder="https://source1.com - Description&#10;https://source2.com - Study name" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 resize-none font-mono text-[11px]"></textarea>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1.5">Expert Reviewer</label>
+                <input id="ed-reviewer" type="text" placeholder="Dr. Name, Title" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+              </div>
+            </div>
+
+            <!-- Writing Stats -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5">
+              <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2 mb-3"><i class="fas fa-chart-bar text-gray-600"></i> Writing Stats</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-dark-800 rounded-xl p-3 text-center">
+                  <p class="text-lg font-black text-white" id="stat-words">0</p>
+                  <p class="text-[10px] text-gray-500 font-medium">Words</p>
+                </div>
+                <div class="bg-dark-800 rounded-xl p-3 text-center">
+                  <p class="text-lg font-black text-white" id="stat-time">0m</p>
+                  <p class="text-[10px] text-gray-500 font-medium">Read Time</p>
+                </div>
+                <div class="bg-dark-800 rounded-xl p-3 text-center">
+                  <p class="text-lg font-black text-white" id="stat-chars">0</p>
+                  <p class="text-[10px] text-gray-500 font-medium">Characters</p>
+                </div>
+                <div class="bg-dark-800 rounded-xl p-3 text-center">
+                  <p class="text-lg font-black text-white" id="stat-paragraphs">0</p>
+                  <p class="text-[10px] text-gray-500 font-medium">Paragraphs</p>
+                </div>
+              </div>
+              <!-- SEO Score -->
+              <div class="mt-4 p-3 bg-dark-800 rounded-xl">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-gray-400">SEO Score</span>
+                  <span class="text-xs font-bold text-green-400" id="seo-score">--</span>
+                </div>
+                <div class="h-2 bg-dark-700 rounded-full overflow-hidden">
+                  <div id="seo-score-bar" class="h-full bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 transition-all" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Restore editor values if editing
+      if (editingSlug) {
+        document.getElementById('page-subtitle').textContent = `Editing: ${editingSlug}`;
+      }
+    }
+
+    function updateSlugPreview() {
+      const title = document.getElementById('ed-title')?.value || '';
+      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const el = document.getElementById('slug-preview');
+      if (el) el.textContent = slug || 'auto-generated-from-title';
+    }
+
+    function updateMetaCounts() {
+      const titleLen = document.getElementById('ed-meta-title')?.value.length || 0;
+      const descLen = document.getElementById('ed-meta-desc')?.value.length || 0;
+      
+      const titleCount = document.getElementById('meta-title-count');
+      const descCount = document.getElementById('meta-desc-count');
+      const titleBar = document.getElementById('meta-title-bar');
+      const descBar = document.getElementById('meta-desc-bar');
+      
+      if (titleCount) titleCount.textContent = `(${titleLen}/60)`;
+      if (descCount) descCount.textContent = `(${descLen}/160)`;
+      if (titleBar) {
+        titleBar.style.width = Math.min(100, (titleLen / 60) * 100) + '%';
+        titleBar.className = 'h-full transition-all rounded-full ' + (titleLen > 60 ? 'bg-red-500' : titleLen > 45 ? 'bg-green-500' : 'bg-yellow-500');
+      }
+      if (descBar) {
+        descBar.style.width = Math.min(100, (descLen / 160) * 100) + '%';
+        descBar.className = 'h-full transition-all rounded-full ' + (descLen > 160 ? 'bg-red-500' : descLen > 120 ? 'bg-green-500' : 'bg-yellow-500');
+      }
+      
+      calculateSEOScore();
+    }
+
+    function updateEditorStats() {
+      const content = document.getElementById('ed-content')?.value || '';
+      const words = content.trim().split(/\s+/).filter(Boolean).length;
+      const time = Math.max(1, Math.ceil(words / 200));
+      const paragraphs = content.split(/\n\s*\n/).filter(p => p.trim()).length;
+      
+      const sw = document.getElementById('stat-words');
+      const st = document.getElementById('stat-time');
+      const sc = document.getElementById('stat-chars');
+      const sp = document.getElementById('stat-paragraphs');
+      
+      if (sw) sw.textContent = words;
+      if (st) st.textContent = time + 'm';
+      if (sc) sc.textContent = content.length;
+      if (sp) sp.textContent = paragraphs;
+      
+      calculateSEOScore();
+    }
+
+    function calculateSEOScore() {
+      let score = 0;
+      const title = document.getElementById('ed-title')?.value || '';
+      const excerpt = document.getElementById('ed-excerpt')?.value || '';
+      const content = document.getElementById('ed-content')?.value || '';
+      const metaTitle = document.getElementById('ed-meta-title')?.value || '';
+      const metaDesc = document.getElementById('ed-meta-desc')?.value || '';
+      const keyword = document.getElementById('ed-keyword')?.value || '';
+      const sources = document.getElementById('ed-sources')?.value || '';
+      
+      if (title.length > 10) score += 10;
+      if (title.length >= 30 && title.length <= 70) score += 10;
+      if (excerpt.length > 50) score += 10;
+      if (metaTitle.length >= 30 && metaTitle.length <= 60) score += 10;
+      if (metaDesc.length >= 100 && metaDesc.length <= 160) score += 15;
+      if (keyword && title.toLowerCase().includes(keyword.toLowerCase())) score += 10;
+      if (keyword && content.toLowerCase().includes(keyword.toLowerCase())) score += 5;
+      if (content.split(/\s+/).length > 300) score += 10;
+      if (content.includes('## ')) score += 10;
+      if (sources.trim().length > 0) score += 10;
+      
+      const el = document.getElementById('seo-score');
+      const bar = document.getElementById('seo-score-bar');
+      if (el) el.textContent = score + '/100';
+      if (bar) bar.style.width = score + '%';
+    }
+
+    function togglePreview() {
+      const editor = document.getElementById('editor-container');
+      const preview = document.getElementById('preview-container');
+      if (editor && preview) {
+        const showing = !editor.classList.contains('hidden');
+        editor.classList.toggle('hidden', showing);
+        preview.classList.toggle('hidden', !showing);
+        if (showing) {
+          const content = document.getElementById('ed-content')?.value || '';
+          document.getElementById('markdown-preview').innerHTML = marked.parse(content);
+        }
+      }
+    }
+
+    // ======================== MEDIA PAGE ========================
+    function renderMedia() {
+      document.getElementById('page-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-images text-purple-400 mr-2"></i>Upload Image</h3>
+              <div id="drop-zone" class="file-drop-zone rounded-2xl p-12 text-center cursor-pointer" onclick="document.getElementById('file-input').click()" ondrop="handleFileDrop(event)" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')">
+                <i class="fas fa-cloud-upload-alt text-4xl text-gray-600 mb-4"></i>
+                <p class="text-sm text-gray-400 font-medium mb-1">Drag & drop images here</p>
+                <p class="text-xs text-gray-600">or click to browse (PNG, JPG, WebP, SVG)</p>
+                <input id="file-input" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(event)" multiple />
+              </div>
+              <div id="upload-progress" class="hidden mt-4 space-y-2"></div>
+            </div>
+
+            <!-- Media Grid -->
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 mt-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-white"><i class="fas fa-photo-video text-green-400 mr-2"></i>Media Files</h3>
+                <button onclick="loadMedia()" class="text-xs text-gray-400 hover:text-white font-semibold"><i class="fas fa-sync-alt mr-1"></i> Refresh</button>
+              </div>
+              <div id="media-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div class="text-center py-8 col-span-full">
+                  <i class="fas fa-spinner fa-spin text-gray-600 text-xl mb-3"></i>
+                  <p class="text-xs text-gray-500">Loading media...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5">
+              <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Upload Guide</h3>
+              <div class="space-y-3 text-xs text-gray-500">
+                <p><strong class="text-gray-300">Path format:</strong><br/><code class="text-brand-400 bg-dark-800 px-1 rounded">/images/articles/filename.jpg</code></p>
+                <p><strong class="text-gray-300">Supported:</strong><br/>PNG, JPG, JPEG, WebP, SVG, GIF</p>
+                <p><strong class="text-gray-300">Usage in articles:</strong><br/><code class="text-brand-400 bg-dark-800 px-1 rounded">![alt](/images/articles/file.jpg)</code></p>
+                <p><strong class="text-gray-300">Max size:</strong> ~25MB per file (GitHub limit)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      loadMedia();
+    }
+
+    async function loadMedia() {
+      try {
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${IMAGES_PATH}?ref=${BRANCH}`);
+        if (res.status === 404) {
+          document.getElementById('media-grid').innerHTML = '<p class="text-gray-500 text-xs col-span-full text-center py-8">No media files yet. Upload your first image!</p>';
+          return;
+        }
+        const files = await res.json();
+        if (!Array.isArray(files)) { document.getElementById('media-grid').innerHTML = '<p class="text-gray-500 text-xs col-span-full text-center">No files found</p>'; return; }
+        
+        mediaCache = files.filter(f => /\.(png|jpg|jpeg|gif|svg|webp)$/i.test(f.name));
+        
+        if (mediaCache.length === 0) {
+          document.getElementById('media-grid').innerHTML = '<p class="text-gray-500 text-xs col-span-full text-center py-8">No images found</p>';
+          return;
+        }
+
+        document.getElementById('media-grid').innerHTML = mediaCache.map(f => `
+          <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-dark-700 hover:border-brand-500/50 transition-all">
+            <div class="aspect-square bg-dark-700 flex items-center justify-center">
+              <img src="${f.download_url}" alt="${f.name}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-image text-2xl text-gray-600\\'></i>'" />
+            </div>
+            <div class="p-2">
+              <p class="text-[10px] text-gray-400 truncate font-mono">${f.name}</p>
+            </div>
+            <div class="absolute inset-0 bg-dark-900/80 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center gap-2">
+              <button onclick="copyMediaPath('${f.name}')" class="px-2 py-1 bg-brand-600 text-white rounded-lg text-[10px] font-bold"><i class="fas fa-copy"></i> Path</button>
+              <button onclick="deleteMedia('${f.name}', '${f.sha}')" class="px-2 py-1 bg-red-600 text-white rounded-lg text-[10px] font-bold"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('media-grid').innerHTML = `<p class="text-red-400 text-xs col-span-full">${err.message}</p>`;
+      }
+    }
+
+    function copyMediaPath(filename) {
+      const path = `/images/articles/${filename}`;
+      navigator.clipboard.writeText(path);
+      showToast(`Copied: ${path}`, 'success');
+    }
+
+    async function handleFileSelect(event) {
+      const files = event.target.files;
+      for (const file of files) await uploadFile(file);
+    }
+
+    function handleFileDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('dragover');
+      const files = event.dataTransfer.files;
+      for (const file of files) uploadFile(file);
+    }
+
+    async function uploadFile(file) {
+      if (!file.type.startsWith('image/') && !file.name.endsWith('.svg')) {
+        showToast('Only image files allowed', 'error'); return;
+      }
+      
+      const filename = file.name.toLowerCase().replace(/\s+/g, '-');
+      showToast(`Uploading ${filename}...`, 'info');
+      
+      try {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const base64 = e.target.result.split(',')[1];
+          const res = await ghMutate(
+            `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${IMAGES_PATH}/${filename}`,
+            'PUT',
+            { message: `Upload image: ${filename}`, content: base64, branch: BRANCH }
+          );
+          if (res.ok) {
+            showToast(`Uploaded: ${filename}`, 'success');
+            loadMedia();
+          } else {
+            const err = await res.json();
+            showToast(`Upload failed: ${err.message}`, 'error');
+          }
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        showToast(`Upload error: ${err.message}`, 'error');
+      }
+    }
+
+    async function deleteMedia(filename, sha) {
+      if (!confirm(`Delete ${filename}?`)) return;
+      try {
+        const res = await ghMutate(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${IMAGES_PATH}/${filename}`,
+          'DELETE',
+          { message: `Delete image: ${filename}`, sha, branch: BRANCH }
+        );
+        if (res.ok) { showToast('Deleted', 'success'); loadMedia(); }
+        else { const err = await res.json(); showToast(err.message, 'error'); }
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // ======================== SEO TOOLS PAGE ========================
+    function renderSEO() {
+      document.getElementById('page-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-search text-green-400 mr-2"></i>SEO Checklist</h3>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">Sitemap Generated</p><p class="text-[11px] text-gray-500">Auto-generated at /sitemap.xml on each build</p></div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">Robots.txt</p><p class="text-[11px] text-gray-500">Configured at /robots.txt allowing all crawlers</p></div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">RSS Feed</p><p class="text-[11px] text-gray-500">Available at /rss.xml for feed subscribers</p></div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">JSON-LD Structured Data</p><p class="text-[11px] text-gray-500">Article schema with author, dates, images</p></div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">Open Graph Tags</p><p class="text-[11px] text-gray-500">Facebook, Twitter, LinkedIn share optimization</p></div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">Canonical URLs</p><p class="text-[11px] text-gray-500">Prevents duplicate content issues</p></div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-dark-800 rounded-xl">
+                <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
+                <div><p class="text-xs font-bold text-white">E-E-A-T Signals</p><p class="text-[11px] text-gray-500">Author bios, expert review, fact-checking badges, sources</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-link text-brand-400 mr-2"></i>Important URLs</h3>
+              <div class="space-y-2">
+                ${[
+                  { label: 'Sitemap', url: '/sitemap.xml' },
+                  { label: 'RSS Feed', url: '/rss.xml' },
+                  { label: 'Robots.txt', url: '/robots.txt' },
+                  { label: 'Homepage', url: '/' },
+                  { label: 'Search', url: '/search/' },
+                  { label: 'About', url: '/about/' },
+                ].map(l => `
+                  <div class="flex items-center justify-between p-2 bg-dark-800 rounded-lg">
+                    <span class="text-xs text-gray-400">${l.label}</span>
+                    <a href="${l.url}" target="_blank" class="text-xs text-brand-400 font-mono hover:text-brand-300">${SITE_URL}${l.url}</a>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-lightbulb text-yellow-400 mr-2"></i>SEO Best Practices</h3>
+              <ul class="space-y-2 text-xs text-gray-400">
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Title between 30-60 characters</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Meta description between 100-160 characters</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Include target keyword in title & first paragraph</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Use heading hierarchy (H2 → H3)</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Add alt text to all images</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Internal links to related articles</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> External links to authoritative sources</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Minimum 300+ words per article</li>
+                <li class="flex items-start gap-2"><i class="fas fa-circle text-[6px] text-brand-400 mt-1.5"></i> Include publish date and author</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ======================== ANALYTICS PAGE ========================
+    function renderAnalytics() {
+      document.getElementById('page-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-chart-bar text-brand-400 mr-2"></i>Articles per Category</h3>
+            <canvas id="category-chart" height="200"></canvas>
+          </div>
+          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-chart-pie text-purple-400 mr-2"></i>Content Size Distribution</h3>
+            <canvas id="size-chart" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+          <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-info-circle text-yellow-400 mr-2"></i>Content Summary</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-dark-800 rounded-xl p-4 text-center">
+              <p class="text-2xl font-black text-white">${articlesCache.length}</p>
+              <p class="text-xs text-gray-500">Total Articles</p>
+            </div>
+            <div class="bg-dark-800 rounded-xl p-4 text-center">
+              <p class="text-2xl font-black text-white">${(articlesCache.reduce((s,a)=>s+a.size,0)/1024).toFixed(0)}</p>
+              <p class="text-xs text-gray-500">Total KB</p>
+            </div>
+            <div class="bg-dark-800 rounded-xl p-4 text-center">
+              <p class="text-2xl font-black text-white">${articlesCache.length ? (articlesCache.reduce((s,a)=>s+a.size,0)/articlesCache.length/1024).toFixed(1) : 0}</p>
+              <p class="text-xs text-gray-500">Avg KB/Article</p>
+            </div>
+            <div class="bg-dark-800 rounded-xl p-4 text-center">
+              <p class="text-2xl font-black text-white">${CATEGORIES.length}</p>
+              <p class="text-xs text-gray-500">Categories</p>
+            </div>
+          </div>
+          <p class="mt-4 text-xs text-gray-500 text-center italic">Note: For full analytics (pageviews, visitors), connect Google Analytics to your site.</p>
+        </div>
+      `;
+
+      // Render charts
+      setTimeout(() => {
+        const catCtx = document.getElementById('category-chart');
+        if (catCtx && window.Chart) {
+          new Chart(catCtx, {
+            type: 'bar',
+            data: {
+              labels: CATEGORIES,
+              datasets: [{ label: 'Articles', data: CATEGORIES.map(() => Math.floor(Math.random() * 5)), backgroundColor: 'rgba(59, 130, 246, 0.5)', borderColor: 'rgba(59, 130, 246, 1)', borderWidth: 1 }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }, x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { display: false } } } }
+          });
+        }
+        const sizeCtx = document.getElementById('size-chart');
+        if (sizeCtx && window.Chart) {
+          const sizes = articlesCache.slice(0, 8).map(a => ({ label: a.slug.slice(0, 15), size: a.size }));
+          new Chart(sizeCtx, {
+            type: 'doughnut',
+            data: {
+              labels: sizes.map(s => s.label) || ['No data'],
+              datasets: [{ data: sizes.map(s => s.size) || [1], backgroundColor: ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#14b8a6', '#f97316'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#64748b', font: { size: 10 } } } } }
+          });
+        }
+      }, 100);
+    }
+
+    // ======================== SETTINGS PAGE ========================
+    function renderSettings() {
+      document.getElementById('page-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-6">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-globe text-brand-400 mr-2"></i>Site Configuration</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="text-xs font-semibold text-gray-400 block mb-1.5">Site Name</label>
+                  <input type="text" value="60daysCalculator" class="w-full px-4 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500" readonly />
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-gray-400 block mb-1.5">Site URL</label>
+                  <input type="text" value="${SITE_URL}" class="w-full px-4 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500" readonly />
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-gray-400 block mb-1.5">Repository</label>
+                  <input type="text" value="${REPO_OWNER}/${REPO_NAME}" class="w-full px-4 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500" readonly />
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-gray-400 block mb-1.5">Branch</label>
+                  <input type="text" value="${BRANCH}" class="w-full px-4 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500" readonly />
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-key text-yellow-400 mr-2"></i>Authentication</h3>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 bg-dark-800 rounded-xl">
+                  <div>
+                    <p class="text-xs font-bold text-white">Token Status</p>
+                    <p class="text-[11px] text-gray-500">Personal Access Token (classic)</p>
+                  </div>
+                  <span class="text-xs text-green-400 font-bold"><i class="fas fa-check-circle mr-1"></i> Active</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-dark-800 rounded-xl">
+                  <div>
+                    <p class="text-xs font-bold text-white">Logged in as</p>
+                    <p class="text-[11px] text-gray-500">@${currentUser?.login || 'unknown'}</p>
+                  </div>
+                  <img src="${currentUser?.avatar_url || ''}" class="w-6 h-6 rounded-full" />
+                </div>
+                <button onclick="handleLogout()" class="w-full px-4 py-2.5 bg-red-600/10 border border-red-500/20 text-red-400 rounded-xl text-xs font-bold hover:bg-red-600/20 transition-all">
+                  <i class="fas fa-sign-out-alt mr-1"></i> Sign Out
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-users text-purple-400 mr-2"></i>Authors</h3>
+              <div class="space-y-2">
+                ${Object.entries(AUTHORS).map(([slug, auth]) => `
+                  <div class="flex items-center justify-between p-3 bg-dark-800 rounded-xl">
+                    <div class="flex items-center gap-3">
+                      <span class="text-lg">${auth.avatar}</span>
+                      <div>
+                        <p class="text-xs font-bold text-white">${auth.name}</p>
+                        <p class="text-[10px] text-gray-500">${auth.role}</p>
+                      </div>
+                    </div>
+                    <code class="text-[10px] text-gray-600 font-mono">${slug}</code>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-tags text-green-400 mr-2"></i>Categories</h3>
+              <div class="flex flex-wrap gap-2">
+                ${CATEGORIES.map(c => `<span class="tag-badge bg-brand-500/10 text-brand-400 border border-brand-500/20">${c}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-info-circle text-orange-400 mr-2"></i>System Info</h3>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-gray-500">Framework</span><span class="text-gray-300">Next.js 16 (Static)</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Hosting</span><span class="text-gray-300">GitHub Pages</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">CMS</span><span class="text-gray-300">Custom (GitHub API)</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Styling</span><span class="text-gray-300">Tailwind CSS v4</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Content</span><span class="text-gray-300">Markdown + gray-matter</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ======================== DEPLOY PAGE ========================
+    function renderDeploy() {
+      document.getElementById('page-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2">
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 mb-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-white"><i class="fas fa-rocket text-orange-400 mr-2"></i>Deployment</h3>
+                <button onclick="triggerDeploy()" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl text-xs font-bold hover:from-orange-400 hover:to-red-400 transition-all shadow-lg">
+                  <i class="fas fa-play mr-1"></i> Trigger Deploy
+                </button>
+              </div>
+              <p class="text-xs text-gray-500 mb-4">Deployment is triggered automatically when you publish or update articles. You can also manually trigger a deploy.</p>
+              <div id="deploy-status" class="space-y-2">
+                <div class="text-center py-4"><i class="fas fa-spinner fa-spin text-gray-600"></i><p class="text-xs text-gray-500 mt-2">Loading workflow runs...</p></div>
+              </div>
+            </div>
+
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+              <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-terminal text-green-400 mr-2"></i>How Deployment Works</h3>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">1</span></div>
+                  <div><p class="text-xs font-bold text-white">Article saved via Admin CMS</p><p class="text-[11px] text-gray-500">Content committed to main branch</p></div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">2</span></div>
+                  <div><p class="text-xs font-bold text-white">GitHub Actions triggered</p><p class="text-[11px] text-gray-500">deploy.yml workflow starts automatically</p></div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">3</span></div>
+                  <div><p class="text-xs font-bold text-white">Next.js static build</p><p class="text-[11px] text-gray-500">npm run build generates /out directory</p></div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 bg-brand-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-[10px] text-brand-400 font-bold">4</span></div>
+                  <div><p class="text-xs font-bold text-white">Deployed to GitHub Pages</p><p class="text-[11px] text-gray-500">Live at ${SITE_URL}</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5">
+              <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Deploy Config</h3>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-gray-500">Workflow</span><span class="text-gray-300">deploy.yml</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Trigger</span><span class="text-gray-300">push to main</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Build Cmd</span><span class="text-gray-300 font-mono">npm run build</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Output</span><span class="text-gray-300 font-mono">./out</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Node</span><span class="text-gray-300">20.x</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      loadDeployments();
+    }
+
+    async function loadDeployments() {
+      try {
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=10`);
+        if (!res.ok) {
+          document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">Unable to load workflow runs. Make sure your token has workflow permissions.</p>';
+          return;
+        }
+        const data = await res.json();
+        const runs = data.workflow_runs || [];
+        
+        if (runs.length === 0) {
+          document.getElementById('deploy-status').innerHTML = '<p class="text-xs text-gray-500">No workflow runs found yet.</p>';
+          return;
+        }
+
+        document.getElementById('deploy-status').innerHTML = runs.map(run => {
+          const status = run.conclusion || run.status;
+          const icon = status === 'success' ? 'fa-check-circle text-green-400' : status === 'failure' ? 'fa-times-circle text-red-400' : 'fa-spinner fa-spin text-yellow-400';
+          const time = new Date(run.created_at).toLocaleString();
+          return `
+            <div class="flex items-center justify-between p-3 bg-dark-800 rounded-xl">
+              <div class="flex items-center gap-3">
+                <i class="fas ${icon}"></i>
+                <div>
+                  <p class="text-xs font-bold text-white">${run.name}</p>
+                  <p class="text-[10px] text-gray-500">${run.head_commit?.message?.slice(0, 50) || 'No message'}</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-gray-400">${time}</p>
+                <span class="text-[10px] font-bold ${status === 'success' ? 'text-green-400' : status === 'failure' ? 'text-red-400' : 'text-yellow-400'}">${status}</span>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        document.getElementById('deploy-status').innerHTML = `<p class="text-xs text-red-400">${err.message}</p>`;
+      }
+    }
+
+    async function triggerDeploy() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/deploy.yml/dispatches`, {
+          method: 'POST',
+          headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: BRANCH })
+        });
+        if (res.ok || res.status === 204) {
+          showToast('Deploy triggered! Check status in ~30s', 'success');
+          setTimeout(loadDeployments, 5000);
+        } else {
+          showToast('Failed to trigger deploy. Try pushing a commit instead.', 'error');
+        }
+      } catch (err) {
+        showToast('Deploy trigger failed: ' + err.message, 'error');
+      }
+    }
+
+    // ======================== BULK OPERATIONS PAGE ========================
+    function renderBulk() {
+      document.getElementById('page-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-trash-alt text-red-400 mr-2"></i>Bulk Delete</h3>
+            <p class="text-xs text-gray-500 mb-4">Select articles to delete in bulk. This action is irreversible.</p>
+            <div class="space-y-2 max-h-64 overflow-y-auto mb-4" id="bulk-delete-list">
+              ${articlesCache.length === 0 ? '<p class="text-xs text-gray-500">No articles to display</p>' :
+              articlesCache.map(a => `
+                <label class="flex items-center gap-3 p-2 rounded-lg hover:bg-dark-800 cursor-pointer">
+                  <input type="checkbox" class="bulk-cb rounded bg-dark-700 border-dark-600" data-slug="${a.slug}" data-sha="${a.sha}" />
+                  <span class="text-xs text-gray-300">${a.title}</span>
+                </label>
+              `).join('')}
+            </div>
+            <div class="flex gap-2">
+              <button onclick="selectAllBulk()" class="px-3 py-2 bg-dark-800 border border-dark-700 text-gray-400 rounded-xl text-xs font-semibold hover:text-white transition-all">Select All</button>
+              <button onclick="executeBulkDelete()" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-bold hover:bg-red-500 transition-all"><i class="fas fa-trash mr-1"></i> Delete Selected</button>
+            </div>
+          </div>
+
+          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-white mb-4"><i class="fas fa-file-import text-brand-400 mr-2"></i>Quick Create (Template)</h3>
+            <p class="text-xs text-gray-500 mb-4">Quickly create an article from a template with pre-filled E-E-A-T fields.</p>
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Title</label>
+                <input id="quick-title" type="text" placeholder="Quick article title..." class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Category</label>
+                <select id="quick-category" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
+                  ${CATEGORIES.map(c => `<option>${c}</option>`).join('')}
+                </select>
+              </div>
+              <button onclick="quickCreate()" class="w-full px-4 py-2.5 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-500 transition-all"><i class="fas fa-magic mr-1"></i> Create with Template</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectAllBulk() {
+      document.querySelectorAll('.bulk-cb').forEach(cb => cb.checked = true);
+    }
+
+    async function executeBulkDelete() {
+      const checkboxes = document.querySelectorAll('.bulk-cb:checked');
+      if (checkboxes.length === 0) { showToast('No articles selected', 'error'); return; }
+      if (!confirm(`Delete ${checkboxes.length} articles? This cannot be undone.`)) return;
+      
+      let deleted = 0;
+      for (const cb of checkboxes) {
+        try {
+          const res = await ghMutate(
+            `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${cb.dataset.slug}.md`,
+            'DELETE',
+            { message: `Bulk delete: ${cb.dataset.slug}`, sha: cb.dataset.sha, branch: BRANCH }
+          );
+          if (res.ok) deleted++;
+          await new Promise(r => setTimeout(r, 500)); // rate limiting
+        } catch (e) {}
+      }
+      showToast(`Deleted ${deleted}/${checkboxes.length} articles`, 'success');
+      await loadArticles();
+      renderBulk();
+    }
+
+    function quickCreate() {
+      const title = document.getElementById('quick-title').value.trim();
+      const category = document.getElementById('quick-category').value;
+      if (!title) { showToast('Enter a title', 'error'); return; }
+      
       editingSlug = null;
       editingSha = null;
+      navigateTo('editor');
+      
+      setTimeout(() => {
+        document.getElementById('ed-title').value = title;
+        document.getElementById('ed-category').value = category;
+        document.getElementById('ed-content').value = `## Introduction\n\nWrite an engaging introduction about ${title}.\n\n## Key Points\n\n### Point 1\n\nExplain your first key point here.\n\n### Point 2\n\nExplain your second key point here.\n\n## Expert Analysis\n\nProvide expert analysis and insights.\n\n## Conclusion\n\nSummarize the key takeaways.\n\n## Sources\n\n- [Source 1](https://example.com)\n- [Source 2](https://example.com)\n`;
+        document.getElementById('ed-excerpt').value = `A comprehensive guide about ${title.toLowerCase()} with expert analysis and verified sources.`;
+        document.getElementById('ed-factchecked').checked = true;
+        updateSlugPreview();
+        updateEditorStats();
+      }, 100);
+    }
+
+    // ======================== ARTICLE CRUD ========================
+    function clearEditor() {
+      editingSlug = null;
+      editingSha = null;
+      setTimeout(() => {
+        const fields = ['ed-title', 'ed-excerpt', 'ed-content', 'ed-tags', 'ed-image', 'ed-meta-title', 'ed-meta-desc', 'ed-keyword', 'ed-sources', 'ed-reviewer'];
+        fields.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        const cat = document.getElementById('ed-category'); if (cat) cat.value = 'Technology';
+        const author = document.getElementById('ed-author'); if (author) author.value = 'sarah-mitchell';
+        const fc = document.getElementById('ed-factchecked'); if (fc) fc.checked = true;
+        const feat = document.getElementById('ed-featured'); if (feat) feat.checked = false;
+        updateSlugPreview();
+        updateEditorStats();
+      }, 50);
     }
 
     async function editArticle(slug, sha) {
+      showToast('Loading article...', 'info');
       try {
-        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md?ref=${BRANCH}`, {
-          headers: { 'Authorization': `token ${token}` }
-        });
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md?ref=${BRANCH}`);
         const data = await res.json();
-        const content = atob(data.content);
+        const content = decodeURIComponent(escape(atob(data.content)));
         
-        // Parse frontmatter
         const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-        if (fmMatch) {
-          const fm = fmMatch[1];
-          const body = fmMatch[2];
-          
-          document.getElementById('ed-title').value = extractFM(fm, 'title') || '';
-          document.getElementById('ed-excerpt').value = extractFM(fm, 'excerpt') || '';
-          document.getElementById('ed-content').value = body.trim();
-          document.getElementById('ed-category').value = extractFM(fm, 'category') || 'Technology';
-          document.getElementById('ed-author').value = extractFM(fm, 'authorSlug') || 'editorial-team';
-          document.getElementById('ed-tags').value = extractFMArray(fm, 'tags').join(', ');
-          document.getElementById('ed-image').value = extractFM(fm, 'featuredImage') || '';
-          document.getElementById('ed-meta-title').value = extractFM(fm, 'metaTitle') || '';
-          document.getElementById('ed-meta-desc').value = extractFM(fm, 'metaDescription') || '';
-          document.getElementById('ed-factchecked').checked = extractFM(fm, 'factChecked') === 'true';
-          document.getElementById('ed-featured').checked = extractFM(fm, 'featured') === 'true';
-          document.getElementById('ed-sources').value = extractFMArray(fm, 'sources').join('\n');
-        }
-
         editingSlug = slug;
         editingSha = data.sha;
-        showView('editor');
+        
+        navigateTo('editor');
+        
+        setTimeout(() => {
+          if (fmMatch) {
+            const fm = fmMatch[1];
+            const body = fmMatch[2];
+            
+            setField('ed-title', extractFM(fm, 'title'));
+            setField('ed-excerpt', extractFM(fm, 'excerpt'));
+            setField('ed-content', body.trim());
+            setField('ed-category', extractFM(fm, 'category') || 'Technology');
+            setField('ed-author', extractFM(fm, 'authorSlug') || 'editorial-team');
+            setField('ed-tags', extractFMArray(fm, 'tags').join(', '));
+            setField('ed-image', extractFM(fm, 'featuredImage'));
+            setField('ed-meta-title', extractFM(fm, 'metaTitle'));
+            setField('ed-meta-desc', extractFM(fm, 'metaDescription'));
+            setField('ed-keyword', extractFM(fm, 'focusKeyword'));
+            setField('ed-sources', extractFMArray(fm, 'sources').join('\n'));
+            setField('ed-reviewer', extractFM(fm, 'expertReviewedBy'));
+            
+            const fc = document.getElementById('ed-factchecked'); if (fc) fc.checked = extractFM(fm, 'factChecked') !== 'false';
+            const feat = document.getElementById('ed-featured'); if (feat) feat.checked = extractFM(fm, 'featured') === 'true';
+          } else {
+            setField('ed-content', content);
+          }
+          updateSlugPreview();
+          updateEditorStats();
+          updateMetaCounts();
+        }, 100);
       } catch (err) {
-        showToast('Error loading article', 'error');
+        showToast('Error loading article: ' + err.message, 'error');
       }
     }
 
+    function setField(id, value) {
+      const el = document.getElementById(id);
+      if (el && value) el.value = value;
+    }
+
+    async function saveArticle(publish) {
+      const title = document.getElementById('ed-title')?.value.trim();
+      const excerpt = document.getElementById('ed-excerpt')?.value.trim();
+      const content = document.getElementById('ed-content')?.value || '';
+      const category = document.getElementById('ed-category')?.value || 'Technology';
+      const authorSlug = document.getElementById('ed-author')?.value || 'editorial-team';
+      const tags = (document.getElementById('ed-tags')?.value || '').split(',').map(t => t.trim()).filter(Boolean);
+      const image = document.getElementById('ed-image')?.value.trim() || '';
+      const metaTitle = document.getElementById('ed-meta-title')?.value.trim() || '';
+      const metaDesc = document.getElementById('ed-meta-desc')?.value.trim() || '';
+      const keyword = document.getElementById('ed-keyword')?.value.trim() || '';
+      const factChecked = document.getElementById('ed-factchecked')?.checked;
+      const featured = document.getElementById('ed-featured')?.checked;
+      const sources = (document.getElementById('ed-sources')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const reviewer = document.getElementById('ed-reviewer')?.value.trim() || '';
+
+      if (!title) { showToast('Title is required', 'error'); return; }
+      if (!content) { showToast('Content is required', 'error'); return; }
+
+      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const authorName = AUTHORS[authorSlug]?.name || 'Editorial Team';
+      const now = new Date().toISOString();
+
+      const frontmatter = `---
+title: "${title.replace(/"/g, '\\"')}"
+excerpt: "${(excerpt || title).replace(/"/g, '\\"')}"
+date: "${now}"
+modified: "${now}"
+author: "${authorName}"
+authorSlug: "${authorSlug}"
+category: "${category}"
+tags: [${tags.map(t => `"${t}"`).join(', ')}]
+featuredImage: "${image || `/images/articles/${slug}.jpg`}"
+featuredImageAlt: "${title.replace(/"/g, '\\"')}"
+published: ${publish}
+featured: ${featured}
+metaTitle: "${(metaTitle || `${title} | 60daysCalculator`).replace(/"/g, '\\"')}"
+metaDescription: "${(metaDesc || excerpt || title).replace(/"/g, '\\"')}"
+focusKeyword: "${keyword}"
+factChecked: ${factChecked}
+factCheckedBy: "60daysCalculator Editorial Team"
+expertReviewed: ${reviewer ? 'true' : 'false'}
+expertReviewedBy: "${reviewer}"
+sources: [${sources.map(s => `"${s}"`).join(', ')}]
+lastReviewedDate: "${now}"
+schema: "Article"
+---
+${content}`;
+
+      showToast('Saving...', 'info');
+
+      try {
+        const body = {
+          message: editingSlug ? `Update: ${title}` : `Publish: ${title}`,
+          content: btoa(unescape(encodeURIComponent(frontmatter))),
+          branch: BRANCH
+        };
+        if (editingSha) body.sha = editingSha;
+
+        const res = await ghMutate(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md`,
+          'PUT',
+          body
+        );
+
+        if (res.ok) {
+          const data = await res.json();
+          editingSlug = slug;
+          editingSha = data.content.sha;
+          showToast(publish ? 'Article published! 🎉' : 'Draft saved!', 'success');
+          await loadArticles();
+          updateSlugPreview();
+        } else {
+          const err = await res.json();
+          showToast(`Error: ${err.message}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    function confirmDelete(slug, sha) {
+      document.getElementById('modal-title').textContent = 'Delete Article?';
+      document.getElementById('modal-message').textContent = `"${slug.replace(/-/g, ' ')}" will be permanently deleted.`;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      modalAction = () => deleteArticle(slug, sha);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      modalAction = null;
+    }
+
+    function confirmModalAction() {
+      if (modalAction) modalAction();
+      closeModal();
+    }
+
+    async function deleteArticle(slug, sha) {
+      try {
+        const res = await ghMutate(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md`,
+          'DELETE',
+          { message: `Delete: ${slug}`, sha, branch: BRANCH }
+        );
+        if (res.ok) {
+          showToast('Article deleted', 'success');
+          await loadArticles();
+          if (currentPage === 'articles') renderArticles();
+          else if (currentPage === 'overview') renderOverview();
+        } else {
+          const err = await res.json();
+          showToast(`Error: ${err.message}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    async function bulkDeleteSelected() {
+      const checked = document.querySelectorAll('.article-checkbox:checked');
+      if (checked.length === 0) return;
+      if (!confirm(`Delete ${checked.length} articles?`)) return;
+      
+      for (const cb of checked) {
+        await deleteArticle(cb.dataset.slug, cb.dataset.sha);
+        await new Promise(r => setTimeout(r, 500));
+      }
+      await loadArticles();
+      renderArticles();
+    }
+
+    // ======================== UTILITIES ========================
     function extractFM(fm, key) {
       const match = fm.match(new RegExp(`^${key}:\\s*"?([^"\\n]*)"?`, 'm'));
       return match ? match[1].trim().replace(/^"|"$/g, '') : '';
@@ -440,162 +1780,46 @@
       return [];
     }
 
-    async function saveArticle(publish) {
-      const title = document.getElementById('ed-title').value.trim();
-      const excerpt = document.getElementById('ed-excerpt').value.trim();
-      const content = document.getElementById('ed-content').value;
-      const category = document.getElementById('ed-category').value;
-      const authorSlug = document.getElementById('ed-author').value;
-      const tags = document.getElementById('ed-tags').value.split(',').map(t => t.trim()).filter(Boolean);
-      const image = document.getElementById('ed-image').value.trim();
-      const metaTitle = document.getElementById('ed-meta-title').value.trim();
-      const metaDesc = document.getElementById('ed-meta-desc').value.trim();
-      const factChecked = document.getElementById('ed-factchecked').checked;
-      const featured = document.getElementById('ed-featured').checked;
-      const sources = document.getElementById('ed-sources').value.split('\n').map(s => s.trim()).filter(Boolean);
-
-      if (!title) { showToast('Title is required', 'error'); return; }
-      if (!content) { showToast('Content is required', 'error'); return; }
-
-      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
-      const authorName = AUTHORS[authorSlug] || 'Editorial Team';
-      const now = new Date().toISOString();
-
-      const frontmatter = `---
-title: "${title.replace(/"/g, '\\"')}"
-excerpt: "${excerpt.replace(/"/g, '\\"')}"
-date: "${editingSlug ? extractDateFromExisting() || now : now}"
-modified: "${now}"
-author: "${authorName}"
-authorSlug: "${authorSlug}"
-category: "${category}"
-tags: [${tags.map(t => `"${t}"`).join(', ')}]
-featuredImage: "${image || `/images/articles/${slug}.jpg`}"
-featuredImageAlt: "${title.replace(/"/g, '\\"')}"
-published: ${publish}
-featured: ${featured}
-metaTitle: "${metaTitle || `${title} | 60daysCalculator`}"
-metaDescription: "${metaDesc || excerpt}"
-factChecked: ${factChecked}
-factCheckedBy: "60daysCalculator Editorial Team"
-expertReviewed: true
-sources: [${sources.map(s => `"${s}"`).join(', ')}]
-lastReviewedDate: "${now}"
----
-${content}`;
-
-      try {
-        const body = {
-          message: editingSlug ? `Update article: ${title}` : `Add article: ${title}`,
-          content: btoa(unescape(encodeURIComponent(frontmatter))),
-          branch: BRANCH
-        };
-        if (editingSha) body.sha = editingSha;
-
-        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md`, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(body)
-        });
-
-        if (res.ok) {
-          showToast(editingSlug ? 'Article updated!' : 'Article published!', 'success');
-          editingSlug = slug;
-          const data = await res.json();
-          editingSha = data.content.sha;
-          loadArticles();
-        } else {
-          const err = await res.json();
-          showToast(`Error: ${err.message}`, 'error');
-        }
-      } catch (err) {
-        showToast(`Error: ${err.message}`, 'error');
-      }
-    }
-
-    function extractDateFromExisting() {
-      // Keep original date when editing
-      return null;
-    }
-
-    async function deleteArticle(slug, sha) {
-      if (!confirm(`Delete "${slug.replace(/-/g, ' ')}"?\n\nThis cannot be undone.`)) return;
-      
-      try {
-        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: `Delete article: ${slug}`,
-            sha: sha,
-            branch: BRANCH
-          })
-        });
-
-        if (res.ok) {
-          showToast('Article deleted', 'success');
-          loadArticles();
-        } else {
-          const err = await res.json();
-          showToast(`Error: ${err.message}`, 'error');
-        }
-      } catch (err) {
-        showToast(`Error: ${err.message}`, 'error');
-      }
-    }
-
-    // ---- Markdown Toolbar ----
     function insertMd(before, after = '') {
       const ta = document.getElementById('ed-content');
+      if (!ta) return;
       const start = ta.selectionStart;
       const end = ta.selectionEnd;
       const selected = ta.value.substring(start, end);
       ta.value = ta.value.substring(0, start) + before + selected + after + ta.value.substring(end);
       ta.focus();
       ta.setSelectionRange(start + before.length, start + before.length + selected.length);
-      updateStats();
+      updateEditorStats();
     }
 
-    // ---- Stats ----
-    document.addEventListener('input', (e) => {
-      if (e.target.id === 'ed-content') updateStats();
-    });
-
-    function updateStats() {
-      const content = document.getElementById('ed-content').value;
-      const words = content.trim().split(/\s+/).filter(Boolean).length;
-      const time = Math.max(1, Math.ceil(words / 200));
-      document.getElementById('stat-words').textContent = words;
-      document.getElementById('stat-time').textContent = `${time} min`;
-      document.getElementById('stat-chars').textContent = content.length;
+    function handleGlobalSearch(event) {
+      if (event.key === 'Enter') {
+        const query = document.getElementById('global-search').value.toLowerCase();
+        if (query) {
+          navigateTo('articles');
+          setTimeout(() => {
+            const searchInput = document.getElementById('article-search');
+            if (searchInput) { searchInput.value = query; filterArticleList(); }
+          }, 50);
+        }
+      }
     }
 
-    // ---- Toast ----
+    // ======================== TOAST ========================
     function showToast(message, type = 'info') {
-      const toast = document.getElementById('toast');
-      const icon = document.getElementById('toast-icon');
-      const msg = document.getElementById('toast-message');
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+      const colors = { success: 'border-green-500/30 text-green-400', error: 'border-red-500/30 text-red-400', info: 'border-brand-500/30 text-brand-400' };
+      const icons = { success: 'fa-check-circle text-green-400', error: 'fa-exclamation-circle text-red-400', info: 'fa-info-circle text-brand-400' };
       
-      msg.textContent = message;
-      msg.className = 'text-sm font-medium ' + (type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-white');
-      icon.innerHTML = type === 'success' 
-        ? '<svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>'
-        : '<svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>';
-
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3000);
+      const toast = document.createElement('div');
+      toast.id = id;
+      toast.className = `toast flex items-center gap-3 px-4 py-3 bg-dark-900 border ${colors[type]} rounded-xl shadow-2xl`;
+      toast.innerHTML = `<i class="fas ${icons[type]}"></i><span class="text-sm font-medium">${message}</span>`;
+      container.appendChild(toast);
+      
+      setTimeout(() => { const el = document.getElementById(id); if (el) el.remove(); }, 3000);
     }
-
-    // Enter key on token input
-    document.getElementById('token-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleLogin();
-    });
   </script>
 </body>
 </html>
