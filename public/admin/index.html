@@ -722,10 +722,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Main Editor -->
           <div class="lg:col-span-2 space-y-4">
-            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-5 py-4 bg-dark-900 border border-dark-800 rounded-2xl text-xl font-bold text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" oninput="updateSlugPreview()" />
+            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-5 py-4 bg-dark-900 border border-dark-800 rounded-2xl text-xl font-bold text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
             <div class="flex items-center gap-2 px-1">
               <span class="text-[11px] text-gray-600">Slug:</span>
-              <span id="slug-preview" class="text-[11px] text-brand-400 font-mono">${editingSlug || 'auto-generated-from-title'}</span>
+              <input id="ed-slug" type="text" placeholder="enter-slug-manually" value="${editingSlug || ''}" class="flex-1 px-3 py-1.5 bg-dark-900 border border-dark-800 rounded-lg text-[11px] text-brand-400 font-mono placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20" />
             </div>
             <input id="ed-excerpt" type="text" placeholder="Brief excerpt / meta description (shown in search results & social media)..." class="w-full px-4 py-3 bg-dark-900 border border-dark-800 rounded-xl text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-brand-500" />
             
@@ -901,10 +901,7 @@ Tips:
     }
 
     function updateSlugPreview() {
-      const title = document.getElementById('ed-title')?.value || '';
-      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-      const el = document.getElementById('slug-preview');
-      if (el) el.textContent = slug || 'auto-generated-from-title';
+      // Slug is now manual input, no auto-generation needed
     }
 
     function updateMetaCounts() {
@@ -1733,7 +1730,8 @@ Tips:
       if (!title) { showToast('Title is required', 'error'); return; }
       if (!content) { showToast('Content is required', 'error'); return; }
 
-      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const slug = editingSlug || (document.getElementById('ed-slug')?.value || '').trim().toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      if (!slug) { showToast('Slug is required', 'error'); return; }
       const authorName = AUTHORS[authorSlug]?.name || 'Editorial Team';
       const now = new Date().toISOString();
 
