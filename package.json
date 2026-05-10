@@ -4,9 +4,10 @@
   "private": true,
   "description": "60daysCalculator - Your Trusted News & Insights Hub",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/generate-search-index.js && node scripts/generate-rss.js && next dev",
+    "prebuild": "node scripts/generate-search-index.js && node scripts/generate-rss.js && node scripts/generate-sitemap.js",
     "build": "next build",
-    "start": "next start",
+    "start": "npx serve out",
     "lint": "eslint",
     "create-article": "node scripts/create-article.js",
     "batch-articles": "node scripts/create-article.js --batch 15",
