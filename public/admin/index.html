@@ -722,10 +722,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Main Editor -->
           <div class="lg:col-span-2 space-y-4">
-            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-5 py-4 bg-dark-900 border border-dark-800 rounded-2xl text-xl font-bold text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" oninput="updateSlugPreview()" />
+            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-5 py-4 bg-dark-900 border border-dark-800 rounded-2xl text-xl font-bold text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
             <div class="flex items-center gap-2 px-1">
               <span class="text-[11px] text-gray-600">Slug:</span>
-              <span id="slug-preview" class="text-[11px] text-brand-400 font-mono">${editingSlug || 'auto-generated-from-title'}</span>
+              <input id="ed-slug" type="text" placeholder="enter-slug-manually" value="${editingSlug || ''}" class="flex-1 px-3 py-1.5 bg-dark-900 border border-dark-800 rounded-lg text-[11px] text-brand-400 font-mono placeholder-gray-600 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20" />
             </div>
             <input id="ed-excerpt" type="text" placeholder="Brief excerpt / meta description (shown in search results & social media)..." class="w-full px-4 py-3 bg-dark-900 border border-dark-800 rounded-xl text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-brand-500" />
             
@@ -805,7 +805,13 @@ Tips:
 
               <div>
                 <label class="text-xs font-semibold text-gray-400 block mb-1.5">Featured Image</label>
-                <input id="ed-image" type="text" placeholder="/images/articles/my-image.jpg" class="w-full px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+                <div class="flex gap-2">
+                  <input id="ed-image" type="text" placeholder="/images/articles/my-image.jpg" class="flex-1 px-3 py-2.5 bg-dark-800 border border-dark-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500" />
+                  <button onclick="openImagePicker()" type="button" class="px-3 py-2.5 bg-purple-600/20 border border-purple-500/30 text-purple-400 rounded-xl text-xs font-bold hover:bg-purple-600/30 transition-all" title="Browse Media Library"><i class="fas fa-images"></i></button>
+                </div>
+                <div id="image-preview" class="mt-2 hidden">
+                  <img id="image-preview-img" src="" alt="Preview" class="w-full h-32 object-cover rounded-lg border border-dark-700" onerror="this.parentElement.classList.add('hidden')" />
+                </div>
               </div>
 
               <div class="flex items-center gap-4 pt-1">
@@ -895,10 +901,7 @@ Tips:
     }
 
     function updateSlugPreview() {
-      const title = document.getElementById('ed-title')?.value || '';
-      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-      const el = document.getElementById('slug-preview');
-      if (el) el.textContent = slug || 'auto-generated-from-title';
+      // Slug is now manual input, no auto-generation needed
     }
 
     function updateMetaCounts() {
@@ -1072,6 +1075,80 @@ Tips:
       navigator.clipboard.writeText(path);
       showToast(`Copied: ${path}`, 'success');
     }
+
+    function openImagePicker() {
+      // Load media and show picker modal
+      loadMediaForPicker();
+    }
+
+    async function loadMediaForPicker() {
+      try {
+        const res = await ghFetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${IMAGES_PATH}?ref=${BRANCH}`);
+        let images = [];
+        if (res.ok) {
+          const files = await res.json();
+          if (Array.isArray(files)) {
+            images = files.filter(f => /\.(png|jpg|jpeg|gif|svg|webp)$/i.test(f.name));
+          }
+        }
+
+        const modal = document.getElementById('modal-overlay');
+        document.getElementById('modal-title').textContent = 'Select Featured Image';
+        document.getElementById('modal-message').innerHTML = images.length === 0 
+          ? '<p class="text-gray-500 text-sm">No images found. Upload images in the Media Library first.</p>'
+          : `<div class="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto mt-3">${images.map(img => `
+              <div class="cursor-pointer border-2 border-transparent hover:border-brand-500 rounded-lg overflow-hidden transition-all" onclick="selectImage('${img.name}')">
+                <img src="${img.download_url}" alt="${img.name}" class="w-full h-20 object-cover" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><rect fill=%22%23334155%22 width=%2240%22 height=%2240%22/><text x=%2220%22 y=%2224%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-size=%2210%22>IMG</text></svg>'" />
+                <p class="text-[9px] text-gray-500 p-1 truncate">${img.name}</p>
+              </div>
+            `).join('')}</div>`;
+        
+        document.getElementById('modal-confirm-btn').textContent = 'Cancel';
+        document.getElementById('modal-confirm-btn').className = 'flex-1 px-4 py-2.5 bg-dark-800 border border-dark-700 text-gray-300 rounded-xl text-sm font-semibold hover:bg-dark-700 transition-all';
+        document.getElementById('modal-confirm-btn').onclick = closeModal;
+        // Hide the cancel button since confirm is now cancel
+        const cancelBtn = modal.querySelector('button[onclick="closeModal()"]');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        
+        modal.classList.remove('hidden');
+        modalAction = null;
+      } catch (err) {
+        showToast('Error loading images: ' + err.message, 'error');
+      }
+    }
+
+    function selectImage(filename) {
+      const path = `/images/articles/${filename}`;
+      const input = document.getElementById('ed-image');
+      if (input) input.value = path;
+      
+      // Show preview
+      const preview = document.getElementById('image-preview');
+      const previewImg = document.getElementById('image-preview-img');
+      if (preview && previewImg) {
+        previewImg.src = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${IMAGES_PATH}/${filename}`;
+        preview.classList.remove('hidden');
+      }
+      
+      closeModal();
+      showToast(`Image selected: ${filename}`, 'success');
+    }
+
+    // Update image preview when input changes
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'ed-image') {
+        const val = e.target.value.trim();
+        const preview = document.getElementById('image-preview');
+        const previewImg = document.getElementById('image-preview-img');
+        if (preview && previewImg && val) {
+          const filename = val.split('/').pop();
+          previewImg.src = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${IMAGES_PATH}/${filename}`;
+          preview.classList.remove('hidden');
+        } else if (preview) {
+          preview.classList.add('hidden');
+        }
+      }
+    });
 
     async function handleFileSelect(event) {
       const files = event.target.files;
@@ -1653,7 +1730,8 @@ Tips:
       if (!title) { showToast('Title is required', 'error'); return; }
       if (!content) { showToast('Content is required', 'error'); return; }
 
-      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const slug = editingSlug || (document.getElementById('ed-slug')?.value || '').trim().toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      if (!slug) { showToast('Slug is required', 'error'); return; }
       const authorName = AUTHORS[authorSlug]?.name || 'Editorial Team';
       const now = new Date().toISOString();
 

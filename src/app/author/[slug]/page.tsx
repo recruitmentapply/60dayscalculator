@@ -36,7 +36,6 @@ export default async function AuthorPage({ params }: PageProps) {
 
   const breadcrumbItems = [
     { name: 'Home', url: '/' },
-    { name: 'Authors', url: '/about#team' },
     { name: author.name, url: `/author/${slug}` },
   ];
 

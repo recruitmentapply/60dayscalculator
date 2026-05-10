@@ -25,9 +25,18 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
     return (
       <article className="group relative rounded-2xl overflow-hidden bg-gray-900 shadow-2xl hover:shadow-3xl transition-all duration-500">
         <div className="aspect-[16/9] md:aspect-[21/9] overflow-hidden">
-          <div className="w-full h-full bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 flex items-center justify-center">
-            <span className="text-white text-6xl font-black opacity-20">60DC</span>
-          </div>
+          {article.featuredImage ? (
+            <img
+              src={article.featuredImage}
+              alt={article.featuredImageAlt || article.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 flex items-center justify-center">
+              <span className="text-white text-6xl font-black opacity-20">60DC</span>
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
         </div>
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
@@ -49,9 +58,9 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
           </Link>
           <p className="text-gray-300 text-sm md:text-base mb-4 line-clamp-2">{article.excerpt}</p>
           <div className="flex items-center gap-4 text-xs text-gray-400">
-            <Link href={`/author/${article.author.slug}`} className="font-semibold text-white hover:text-blue-300">
+            <span className="font-semibold text-white hover:text-blue-300">
               {article.author.name}
-            </Link>
+            </span>
             <span>{format(new Date(article.date), 'MMM dd, yyyy')}</span>
             <span>{article.readingTime}</span>
           </div>
@@ -63,8 +72,19 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
   if (variant === 'horizontal') {
     return (
       <article className="group flex gap-4 bg-white rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 border border-gray-100">
-        <div className="w-32 h-32 md:w-48 md:h-36 flex-shrink-0 bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
-          <span className="text-blue-300 text-2xl font-black">60DC</span>
+        <div className="w-32 h-32 md:w-48 md:h-36 flex-shrink-0 overflow-hidden">
+          {article.featuredImage ? (
+            <img
+              src={article.featuredImage}
+              alt={article.featuredImageAlt || article.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+              <span className="text-blue-300 text-2xl font-black">60DC</span>
+            </div>
+          )}
         </div>
         <div className="flex flex-col justify-center py-3 pr-4 flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1.5">
@@ -112,8 +132,19 @@ export default function ArticleCard({ article, variant = 'default' }: ArticleCar
   // Default card
   return (
     <article className="group bg-white rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100">
-      <div className="aspect-[16/10] overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center relative">
-        <span className="text-blue-200 text-4xl font-black">60DC</span>
+      <div className="aspect-[16/10] overflow-hidden relative">
+        {article.featuredImage ? (
+          <img
+            src={article.featuredImage}
+            alt={article.featuredImageAlt || article.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+            <span className="text-blue-200 text-4xl font-black">60DC</span>
+          </div>
+        )}
         {article.factChecked && (
           <div className="absolute top-3 right-3">
             <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-green-500 text-white flex items-center gap-1">
