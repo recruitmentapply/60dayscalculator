@@ -41,8 +41,8 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     date: data.date || new Date().toISOString(),
     modified: data.modified || undefined,
     author: {
-      name: data.author || 'Editorial Team',
-      slug: data.authorSlug || 'editorial-team',
+      name: data.author || 'Supraja',
+      slug: data.authorSlug || 'supraja',
     },
     category: data.category || 'uncategorized',
     tags: data.tags || [],

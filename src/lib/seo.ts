@@ -40,7 +40,7 @@ export function generateArticleSchema(article: Article) {
     ...(article.factChecked && {
       reviewedBy: {
         '@type': 'Person',
-        name: article.factCheckedBy || 'Editorial Team',
+        name: article.factCheckedBy || '60daysCalculator Editorial Team',
       },
     }),
   };
