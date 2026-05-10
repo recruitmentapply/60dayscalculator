@@ -128,6 +128,15 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      {/* Contact CTA */}
+      <section className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
+        <h2 className="text-2xl font-black text-gray-900 mb-4">Get In Touch</h2>
+        <p className="text-gray-600 text-sm mb-4">Have a tip, correction, or feedback? We&apos;d love to hear from you.</p>
+        <Link href="/contact" className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition-colors">
+          Contact Us
+        </Link>
+      </section>
     </div>
   );
 }
