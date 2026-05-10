@@ -1,8 +1,8 @@
 ---
 title: "rffdgdf"
 excerpt: "fgfdgd"
-date: "2026-05-10T14:55:23.286Z"
-modified: "2026-05-10T14:55:23.286Z"
+date: "2026-05-10T15:07:55.315Z"
+modified: "2026-05-10T15:07:55.315Z"
 author: "Sarah Mitchell"
 authorSlug: "sarah-mitchell"
 category: "Technology"
@@ -19,7 +19,7 @@ factCheckedBy: "60daysCalculator Editorial Team"
 expertReviewed: false
 expertReviewedBy: ""
 sources: []
-lastReviewedDate: "2026-05-10T14:55:23.286Z"
+lastReviewedDate: "2026-05-10T15:07:55.315Z"
 schema: "Article"
 ---
 fdgfdgd
