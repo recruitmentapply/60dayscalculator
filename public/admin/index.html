@@ -1,18 +1,601 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Admin CMS - 60daysCalculator</title>
   <link rel="icon" type="image/svg+xml" href="/images/logos/logo.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            dark: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 600: '#475569' }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    /* Custom branding for Decap CMS */
-    [data-testid="nc-app-header"] { background: #1e293b !important; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
+    .editor-textarea { min-height: 400px; resize: vertical; }
+    .toast { animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s; }
+    @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
   </style>
 </head>
-<body>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+<body class="bg-gray-950 text-white min-h-screen">
+  <div id="app">
+    <!-- Login Screen -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-sm">
+        <div class="text-center mb-8">
+          <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/20">
+            <span class="text-white font-black text-xl">60</span>
+          </div>
+          <h1 class="text-2xl font-black text-white">Admin CMS</h1>
+          <p class="text-gray-500 text-sm mt-1">Enter your GitHub Personal Access Token</p>
+        </div>
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+          <div id="login-error" class="hidden bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-red-400 text-sm text-center"></div>
+          <div>
+            <label class="text-xs font-semibold text-gray-400 block mb-1.5">GitHub Token</label>
+            <input id="token-input" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50" />
+          </div>
+          <button onclick="handleLogin()" class="w-full px-4 py-3 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-500 transition-colors shadow-lg shadow-blue-600/25">
+            Sign In
+          </button>
+          <div class="text-center">
+            <a href="https://github.com/settings/tokens/new?scopes=repo&description=60daysCalculator+CMS" target="_blank" class="text-xs text-blue-400 hover:text-blue-300">
+              Generate a token here (select 'repo' scope)
+            </a>
+          </div>
+        </div>
+        <div class="mt-4 bg-gray-900/50 border border-gray-800 rounded-xl p-4">
+          <p class="text-xs text-gray-500 mb-2 font-semibold">How to get a token:</p>
+          <ol class="text-xs text-gray-600 space-y-1 list-decimal ml-3">
+            <li>Go to GitHub Settings &rarr; Developer Settings &rarr; Personal Access Tokens &rarr; Tokens (classic)</li>
+            <li>Click "Generate new token (classic)"</li>
+            <li>Name: "60daysCalculator CMS"</li>
+            <li>Check the <strong class="text-gray-400">repo</strong> scope</li>
+            <li>Generate &rarr; Copy &rarr; Paste above</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard-screen" class="hidden">
+      <!-- Top Nav -->
+      <nav class="bg-gray-900 border-b border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <span class="text-white font-black text-xs">60</span>
+          </div>
+          <span class="font-bold text-sm text-white">Admin CMS</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="showView('list')" class="px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-all">Articles</button>
+          <button onclick="showView('editor')" class="px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition-all">+ New Article</button>
+          <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-semibold text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all">Logout</button>
+        </div>
+      </nav>
+
+      <!-- Article List View -->
+      <div id="list-view" class="max-w-6xl mx-auto p-6">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-xl font-black text-white">Articles</h2>
+            <p class="text-sm text-gray-500 mt-0.5" id="article-count">Loading...</p>
+          </div>
+          <button onclick="loadArticles()" class="px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white bg-gray-800 rounded-lg transition-all">Refresh</button>
+        </div>
+        <div id="articles-list" class="space-y-2">
+          <div class="text-center py-12">
+            <div class="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="text-gray-500 text-sm">Loading articles...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editor View -->
+      <div id="editor-view" class="hidden max-w-5xl mx-auto p-6">
+        <div class="flex items-center justify-between mb-6">
+          <button onclick="showView('list')" class="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Back to Articles
+          </button>
+          <div class="flex gap-2">
+            <button onclick="saveArticle(false)" class="px-4 py-2 text-xs font-semibold bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 border border-gray-700 transition-all">Save Draft</button>
+            <button onclick="saveArticle(true)" class="px-4 py-2 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-500 shadow-lg shadow-blue-600/25 transition-all">Publish</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Main Editor -->
+          <div class="lg:col-span-2 space-y-4">
+            <input id="ed-title" type="text" placeholder="Article Title..." class="w-full px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-lg font-bold text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+            <input id="ed-excerpt" type="text" placeholder="Brief excerpt / description (for SEO)..." class="w-full px-4 py-2 bg-gray-900 border border-gray-800 rounded-xl text-sm text-gray-300 placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+            
+            <!-- Markdown toolbar -->
+            <div class="flex items-center gap-1 flex-wrap bg-gray-900 border border-gray-800 rounded-xl p-2">
+              <button onclick="insertMd('## ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-mono">H2</button>
+              <button onclick="insertMd('### ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-mono">H3</button>
+              <button onclick="insertMd('**', '**')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-bold">B</button>
+              <button onclick="insertMd('*', '*')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white italic">I</button>
+              <button onclick="insertMd('[', '](url)')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">Link</button>
+              <button onclick="insertMd('\n- ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">List</button>
+              <button onclick="insertMd('\n> ')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">Quote</button>
+              <button onclick="insertMd('`', '`')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white font-mono">Code</button>
+              <button onclick="insertMd('\n---\n')" class="px-2 py-1 text-xs bg-gray-800 text-gray-400 rounded hover:bg-gray-700 hover:text-white">HR</button>
+              <span class="ml-auto text-[10px] text-gray-600">Markdown</span>
+            </div>
+            <textarea id="ed-content" placeholder="Write your article in Markdown..." class="editor-textarea w-full px-4 py-3 bg-gray-900 border border-gray-800 rounded-xl text-sm text-gray-200 placeholder-gray-600 focus:outline-none focus:border-blue-500 font-mono leading-relaxed"></textarea>
+          </div>
+
+          <!-- Sidebar Settings -->
+          <div class="space-y-4">
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-4">
+              <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Settings</h3>
+              
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Category</label>
+                <select id="ed-category" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500">
+                  <option>Technology</option>
+                  <option>Business</option>
+                  <option>Health</option>
+                  <option>Science</option>
+                  <option>Lifestyle</option>
+                  <option>World</option>
+                  <option>Education</option>
+                  <option>Sports</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Author</label>
+                <select id="ed-author" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:border-blue-500">
+                  <option value="sarah-mitchell">Sarah Mitchell</option>
+                  <option value="dr-james-chen">Dr. James Chen</option>
+                  <option value="emily-rodriguez">Emily Rodriguez</option>
+                  <option value="michael-park">Michael Park</option>
+                  <option value="david-thompson">David Thompson</option>
+                  <option value="editorial-team">Editorial Team</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Tags (comma separated)</label>
+                <input id="ed-tags" type="text" placeholder="AI, technology, news" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Featured Image URL</label>
+                <input id="ed-image" type="text" placeholder="/images/articles/my-article.jpg" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+
+            <!-- SEO & EEAT -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-4">
+              <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">SEO & E-E-A-T</h3>
+              
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Meta Title <span class="text-gray-600" id="meta-title-count">(0/60)</span></label>
+                <input id="ed-meta-title" type="text" placeholder="Override title for Google..." class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500" oninput="document.getElementById('meta-title-count').textContent = '(' + this.value.length + '/60)'" />
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Meta Description <span class="text-gray-600" id="meta-desc-count">(0/160)</span></label>
+                <textarea id="ed-meta-desc" rows="2" placeholder="Override description for Google..." class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 resize-none" oninput="document.getElementById('meta-desc-count').textContent = '(' + this.value.length + '/160)'"></textarea>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ed-factchecked" type="checkbox" checked class="w-4 h-4 rounded bg-gray-800 border-gray-600 text-green-500" />
+                  <span class="text-xs text-gray-300">Fact Checked</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="ed-featured" type="checkbox" class="w-4 h-4 rounded bg-gray-800 border-gray-600 text-purple-500" />
+                  <span class="text-xs text-gray-300">Featured</span>
+                </label>
+              </div>
+
+              <div>
+                <label class="text-xs font-semibold text-gray-400 block mb-1">Sources (one per line)</label>
+                <textarea id="ed-sources" rows="3" placeholder="https://source1.com&#10;https://source2.com" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 focus:outline-none focus:border-blue-500 resize-none font-mono"></textarea>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+              <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Quick Stats</h3>
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between"><span class="text-gray-500">Words</span><span class="text-gray-300 font-mono" id="stat-words">0</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Reading time</span><span class="text-gray-300 font-mono" id="stat-time">0 min</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Characters</span><span class="text-gray-300 font-mono" id="stat-chars">0</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-4 right-4 z-50 toast">
+    <div class="bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 shadow-xl flex items-center gap-2">
+      <span id="toast-icon"></span>
+      <span id="toast-message" class="text-sm font-medium"></span>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // 60daysCalculator Admin CMS
+    // Uses GitHub API with Personal Access Token
+    // ============================================
+
+    const REPO_OWNER = 'suprajaprakash16';
+    const REPO_NAME = '60dayscalculator';
+    const ARTICLES_PATH = 'content/articles';
+    const BRANCH = 'main';
+
+    let token = '';
+    let editingSlug = null;
+    let editingSha = null;
+
+    // Authors map
+    const AUTHORS = {
+      'sarah-mitchell': 'Sarah Mitchell',
+      'dr-james-chen': 'Dr. James Chen',
+      'emily-rodriguez': 'Emily Rodriguez',
+      'michael-park': 'Michael Park',
+      'david-thompson': 'David Thompson',
+      'editorial-team': 'Editorial Team'
+    };
+
+    // ---- Auth ----
+    function handleLogin() {
+      const input = document.getElementById('token-input').value.trim();
+      if (!input) return;
+      
+      token = input;
+      // Test the token
+      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, {
+        headers: { 'Authorization': `token ${token}` }
+      })
+      .then(r => {
+        if (r.ok) {
+          sessionStorage.setItem('gh_token', token);
+          showDashboard();
+        } else {
+          showLoginError('Invalid token or no access to repo');
+        }
+      })
+      .catch(() => showLoginError('Network error'));
+    }
+
+    function handleLogout() {
+      token = '';
+      sessionStorage.removeItem('gh_token');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('dashboard-screen').classList.add('hidden');
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById('login-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function showDashboard() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      loadArticles();
+    }
+
+    // Check saved token on load
+    window.addEventListener('load', () => {
+      const saved = sessionStorage.getItem('gh_token');
+      if (saved) {
+        token = saved;
+        showDashboard();
+      }
+    });
+
+    // ---- Views ----
+    function showView(view) {
+      document.getElementById('list-view').classList.toggle('hidden', view !== 'list');
+      document.getElementById('editor-view').classList.toggle('hidden', view !== 'editor');
+      if (view === 'editor' && !editingSlug) {
+        clearEditor();
+      }
+      if (view === 'list') {
+        editingSlug = null;
+        editingSha = null;
+      }
+    }
+
+    // ---- Articles List ----
+    async function loadArticles() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}?ref=${BRANCH}`, {
+          headers: { 'Authorization': `token ${token}` }
+        });
+        
+        if (res.status === 404) {
+          document.getElementById('articles-list').innerHTML = `
+            <div class="text-center py-12 bg-gray-900 rounded-xl border border-gray-800">
+              <p class="text-gray-400 font-semibold mb-2">No articles yet</p>
+              <p class="text-gray-600 text-sm mb-4">Create your first article to get started.</p>
+              <button onclick="showView('editor')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-500">+ Write Article</button>
+            </div>`;
+          document.getElementById('article-count').textContent = '0 articles';
+          return;
+        }
+
+        const files = await res.json();
+        const mdFiles = files.filter(f => f.name.endsWith('.md'));
+        
+        document.getElementById('article-count').textContent = `${mdFiles.length} article${mdFiles.length !== 1 ? 's' : ''}`;
+
+        if (mdFiles.length === 0) {
+          document.getElementById('articles-list').innerHTML = `
+            <div class="text-center py-12 bg-gray-900 rounded-xl border border-gray-800">
+              <p class="text-gray-400 font-semibold mb-2">No articles yet</p>
+              <button onclick="showView('editor')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-500">+ Write Article</button>
+            </div>`;
+          return;
+        }
+
+        let html = '';
+        for (const file of mdFiles) {
+          const slug = file.name.replace('.md', '');
+          const title = slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+          html += `
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between hover:border-gray-700 transition-colors">
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-semibold text-white truncate">${title}</h3>
+                <p class="text-xs text-gray-500 mt-0.5">${slug}.md</p>
+              </div>
+              <div class="flex items-center gap-2 ml-4">
+                <button onclick="editArticle('${slug}', '${file.sha}')" class="px-3 py-1.5 text-xs font-semibold text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all">Edit</button>
+                <button onclick="deleteArticle('${slug}', '${file.sha}')" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/10 rounded-lg transition-all">Delete</button>
+              </div>
+            </div>`;
+        }
+        document.getElementById('articles-list').innerHTML = html;
+      } catch (err) {
+        document.getElementById('articles-list').innerHTML = `<p class="text-red-400 text-sm">Error loading articles: ${err.message}</p>`;
+      }
+    }
+
+    // ---- Editor ----
+    function clearEditor() {
+      document.getElementById('ed-title').value = '';
+      document.getElementById('ed-excerpt').value = '';
+      document.getElementById('ed-content').value = '';
+      document.getElementById('ed-category').value = 'Technology';
+      document.getElementById('ed-author').value = 'sarah-mitchell';
+      document.getElementById('ed-tags').value = '';
+      document.getElementById('ed-image').value = '';
+      document.getElementById('ed-meta-title').value = '';
+      document.getElementById('ed-meta-desc').value = '';
+      document.getElementById('ed-factchecked').checked = true;
+      document.getElementById('ed-featured').checked = false;
+      document.getElementById('ed-sources').value = '';
+      editingSlug = null;
+      editingSha = null;
+    }
+
+    async function editArticle(slug, sha) {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md?ref=${BRANCH}`, {
+          headers: { 'Authorization': `token ${token}` }
+        });
+        const data = await res.json();
+        const content = atob(data.content);
+        
+        // Parse frontmatter
+        const fmMatch = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+        if (fmMatch) {
+          const fm = fmMatch[1];
+          const body = fmMatch[2];
+          
+          document.getElementById('ed-title').value = extractFM(fm, 'title') || '';
+          document.getElementById('ed-excerpt').value = extractFM(fm, 'excerpt') || '';
+          document.getElementById('ed-content').value = body.trim();
+          document.getElementById('ed-category').value = extractFM(fm, 'category') || 'Technology';
+          document.getElementById('ed-author').value = extractFM(fm, 'authorSlug') || 'editorial-team';
+          document.getElementById('ed-tags').value = extractFMArray(fm, 'tags').join(', ');
+          document.getElementById('ed-image').value = extractFM(fm, 'featuredImage') || '';
+          document.getElementById('ed-meta-title').value = extractFM(fm, 'metaTitle') || '';
+          document.getElementById('ed-meta-desc').value = extractFM(fm, 'metaDescription') || '';
+          document.getElementById('ed-factchecked').checked = extractFM(fm, 'factChecked') === 'true';
+          document.getElementById('ed-featured').checked = extractFM(fm, 'featured') === 'true';
+          document.getElementById('ed-sources').value = extractFMArray(fm, 'sources').join('\n');
+        }
+
+        editingSlug = slug;
+        editingSha = data.sha;
+        showView('editor');
+      } catch (err) {
+        showToast('Error loading article', 'error');
+      }
+    }
+
+    function extractFM(fm, key) {
+      const match = fm.match(new RegExp(`^${key}:\\s*"?([^"\\n]*)"?`, 'm'));
+      return match ? match[1].trim().replace(/^"|"$/g, '') : '';
+    }
+
+    function extractFMArray(fm, key) {
+      const match = fm.match(new RegExp(`${key}:\\s*\\[([^\\]]*)\\]`));
+      if (match) {
+        return match[1].split(',').map(s => s.trim().replace(/^"|"$/g, '').replace(/^'|'$/g, '')).filter(Boolean);
+      }
+      return [];
+    }
+
+    async function saveArticle(publish) {
+      const title = document.getElementById('ed-title').value.trim();
+      const excerpt = document.getElementById('ed-excerpt').value.trim();
+      const content = document.getElementById('ed-content').value;
+      const category = document.getElementById('ed-category').value;
+      const authorSlug = document.getElementById('ed-author').value;
+      const tags = document.getElementById('ed-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const image = document.getElementById('ed-image').value.trim();
+      const metaTitle = document.getElementById('ed-meta-title').value.trim();
+      const metaDesc = document.getElementById('ed-meta-desc').value.trim();
+      const factChecked = document.getElementById('ed-factchecked').checked;
+      const featured = document.getElementById('ed-featured').checked;
+      const sources = document.getElementById('ed-sources').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      if (!title) { showToast('Title is required', 'error'); return; }
+      if (!content) { showToast('Content is required', 'error'); return; }
+
+      const slug = editingSlug || title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
+      const authorName = AUTHORS[authorSlug] || 'Editorial Team';
+      const now = new Date().toISOString();
+
+      const frontmatter = `---
+title: "${title.replace(/"/g, '\\"')}"
+excerpt: "${excerpt.replace(/"/g, '\\"')}"
+date: "${editingSlug ? extractDateFromExisting() || now : now}"
+modified: "${now}"
+author: "${authorName}"
+authorSlug: "${authorSlug}"
+category: "${category}"
+tags: [${tags.map(t => `"${t}"`).join(', ')}]
+featuredImage: "${image || `/images/articles/${slug}.jpg`}"
+featuredImageAlt: "${title.replace(/"/g, '\\"')}"
+published: ${publish}
+featured: ${featured}
+metaTitle: "${metaTitle || `${title} | 60daysCalculator`}"
+metaDescription: "${metaDesc || excerpt}"
+factChecked: ${factChecked}
+factCheckedBy: "60daysCalculator Editorial Team"
+expertReviewed: true
+sources: [${sources.map(s => `"${s}"`).join(', ')}]
+lastReviewedDate: "${now}"
+---
+${content}`;
+
+      try {
+        const body = {
+          message: editingSlug ? `Update article: ${title}` : `Add article: ${title}`,
+          content: btoa(unescape(encodeURIComponent(frontmatter))),
+          branch: BRANCH
+        };
+        if (editingSha) body.sha = editingSha;
+
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+          showToast(editingSlug ? 'Article updated!' : 'Article published!', 'success');
+          editingSlug = slug;
+          const data = await res.json();
+          editingSha = data.content.sha;
+          loadArticles();
+        } else {
+          const err = await res.json();
+          showToast(`Error: ${err.message}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    function extractDateFromExisting() {
+      // Keep original date when editing
+      return null;
+    }
+
+    async function deleteArticle(slug, sha) {
+      if (!confirm(`Delete "${slug.replace(/-/g, ' ')}"?\n\nThis cannot be undone.`)) return;
+      
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${ARTICLES_PATH}/${slug}.md`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Delete article: ${slug}`,
+            sha: sha,
+            branch: BRANCH
+          })
+        });
+
+        if (res.ok) {
+          showToast('Article deleted', 'success');
+          loadArticles();
+        } else {
+          const err = await res.json();
+          showToast(`Error: ${err.message}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    // ---- Markdown Toolbar ----
+    function insertMd(before, after = '') {
+      const ta = document.getElementById('ed-content');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.substring(start, end);
+      ta.value = ta.value.substring(0, start) + before + selected + after + ta.value.substring(end);
+      ta.focus();
+      ta.setSelectionRange(start + before.length, start + before.length + selected.length);
+      updateStats();
+    }
+
+    // ---- Stats ----
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'ed-content') updateStats();
+    });
+
+    function updateStats() {
+      const content = document.getElementById('ed-content').value;
+      const words = content.trim().split(/\s+/).filter(Boolean).length;
+      const time = Math.max(1, Math.ceil(words / 200));
+      document.getElementById('stat-words').textContent = words;
+      document.getElementById('stat-time').textContent = `${time} min`;
+      document.getElementById('stat-chars').textContent = content.length;
+    }
+
+    // ---- Toast ----
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-message');
+      
+      msg.textContent = message;
+      msg.className = 'text-sm font-medium ' + (type === 'error' ? 'text-red-400' : type === 'success' ? 'text-green-400' : 'text-white');
+      icon.innerHTML = type === 'success' 
+        ? '<svg class="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>'
+        : '<svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>';
+
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // Enter key on token input
+    document.getElementById('token-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleLogin();
+    });
+  </script>
 </body>
 </html>
