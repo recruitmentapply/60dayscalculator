@@ -1,15 +1,15 @@
 ---
 title: "rffdgdf"
 excerpt: "fgfdgd"
-date: "2026-05-10T14:39:05.736Z"
-modified: "2026-05-10T14:39:05.736Z"
+date: "2026-05-10T14:39:12.624Z"
+modified: "2026-05-10T14:39:12.624Z"
 author: "Sarah Mitchell"
 authorSlug: "sarah-mitchell"
 category: "Technology"
 tags: []
 featuredImage: "/images/articles/rffdgdf.jpg"
 featuredImageAlt: "rffdgdf"
-published: false
+published: true
 featured: false
 metaTitle: "rffdgdf | 60daysCalculator"
 metaDescription: "fgfdgd"
@@ -19,7 +19,7 @@ factCheckedBy: "60daysCalculator Editorial Team"
 expertReviewed: false
 expertReviewedBy: ""
 sources: []
-lastReviewedDate: "2026-05-10T14:39:05.736Z"
+lastReviewedDate: "2026-05-10T14:39:12.624Z"
 schema: "Article"
 ---
 fdgfdgd
