@@ -119,3 +119,28 @@ export function scheduleByDate(): { date: string; items: WalkInCategory[] }[] {
 export function categoryLabel(c: WalkInCategory): string {
   return c.group === 'trade' ? c.name : `${GROUPS[c.group].short} – ${c.name}`;
 }
+
+/** Categories that report on the same date as the given one, and that day's total indicative seats. */
+export function sameDay(date: string): { items: WalkInCategory[]; seats: number } {
+  const items = CATEGORIES.filter((c) => c.date === date);
+  return { items, seats: items.reduce((n, c) => n + c.seats, 0) };
+}
+
+/** Categories sorted A–Z by their display label, for the date-by-trade table. */
+export function categoriesAtoZ(): WalkInCategory[] {
+  return [...CATEGORIES].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b)));
+}
+
+/** Google Calendar link: an all-day reminder on the walk-in date with the 1:00 PM cut-off. */
+export function walkInCalendarUrl(c: WalkInCategory): string {
+  const [y, m, d] = c.date.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `NMDC Kirandul walk-in: ${categoryLabel(c)}`,
+    dates: `${c.date.replace(/-/g, '')}/${next}`,
+    details: `Register at the interview help desk before ${NOTIFICATION.reportBy}. Interviews ${NOTIFICATION.hours}. Carry originals and self-attested copies.`,
+    location: NOTIFICATION.venue,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
