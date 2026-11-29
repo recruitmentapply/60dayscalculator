@@ -28,6 +28,7 @@ function generateSitemap() {
     { url: `${siteUrl}/privacy-policy/`, changefreq: 'yearly', priority: '0.3' },
     { url: `${siteUrl}/terms/`, changefreq: 'yearly', priority: '0.3' },
     { url: `${siteUrl}/tools/nmdc-kirandul-walk-in-day-finder/`, changefreq: 'weekly', priority: '0.8' },
+    { url: `${siteUrl}/tools/rrb-ntpc-graduate-last-date-2026/`, changefreq: 'weekly', priority: '0.8' },
   ];
 
   // Category pages
