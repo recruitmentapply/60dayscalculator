@@ -7,6 +7,8 @@ import {
   NOTIFICATION,
   categoryLabel,
   formatDate,
+  sameDay,
+  walkInCalendarUrl,
   weekday,
   type ApprenticeGroup,
 } from '@/lib/nmdc-kirandul-2026';
@@ -291,6 +293,13 @@ export default function NmdcWalkInFinder() {
             </optgroup>
           ))}
         </select>
+        {cat && (
+          <p className="lg:hidden mt-3 rounded-xl bg-gray-900 text-white px-4 py-3 text-sm" aria-live="polite">
+            <span className="font-bold">Your day: {weekday(cat.date).slice(0, 3)} {formatDate(cat.date)}</span>
+            {daysToGo !== null && daysToGo > 0 ? ` · ${daysToGo} days to go` : ''} · register before {NOTIFICATION.reportBy}.
+            <span className="block text-gray-300 mt-1">Answer the checks below for your eligibility and checklist.</span>
+          </p>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
           <div>
@@ -448,7 +457,31 @@ export default function NmdcWalkInFinder() {
                   <dd className="font-semibold">{NOTIFICATION.reportBy} at the help desk</dd>
                   <dt className="text-gray-400">Venue</dt>
                   <dd>{NOTIFICATION.venue}</dd>
+                  <dt className="text-gray-400">Same day</dt>
+                  <dd>
+                    {(() => {
+                      const day = sameDay(cat.date);
+                      const others = day.items.filter((c) => c.id !== cat.id);
+                      return others.length
+                        ? `${day.seats} seats across ${day.items.length} categories: also ${others.map(categoryLabel).join(', ')}`
+                        : `${day.seats} seats; only your category reports this day`;
+                    })()}
+                  </dd>
                 </dl>
+                <p className="mt-4 text-xs text-gray-300">
+                  The help desk checks your documents first; the interview happens only after that check, so arrive well before{' '}
+                  {NOTIFICATION.reportBy}.
+                </p>
+                {daysToGo !== null && daysToGo >= 0 && (
+                  <a
+                    href={walkInCalendarUrl(cat)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex items-center justify-center w-full min-h-[44px] rounded-xl border border-orange-300 text-orange-200 font-semibold text-sm no-print"
+                  >
+                    Add my walk-in day to Google Calendar
+                  </a>
+                )}
               </>
             ) : (
               <>
