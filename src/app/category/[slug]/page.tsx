@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${category.name} News & Articles`,
     description: category.description,
-    openGraph: { title: `${category.name} - 60daysCalculator`, description: category.description },
+    openGraph: { title: `${category.name} - Recruitment Last Date To Apply`, description: category.description },
   };
 }
 

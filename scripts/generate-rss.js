@@ -11,8 +11,8 @@ const matter = require('gray-matter');
 const articlesDir = path.join(__dirname, '..', 'content', 'articles');
 const outputPath = path.join(__dirname, '..', 'public', 'rss.xml');
 
-const siteUrl = 'https://60dayscalculator.com';
-const siteName = '60daysCalculator';
+const siteUrl = 'https://recruitmentlastdatetoapply.github.io';
+const siteName = 'Recruitment Last Date To Apply';
 const siteDescription = 'Stay informed with expert-verified news, in-depth analysis, and trusted insights across technology, business, health, science, and lifestyle. Updated daily with 10-20 fresh articles.';
 
 function escapeXml(str) {

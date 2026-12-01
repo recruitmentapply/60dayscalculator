@@ -11,7 +11,7 @@ const matter = require('gray-matter');
 const articlesDir = path.join(__dirname, '..', 'content', 'articles');
 const outputPath = path.join(__dirname, '..', 'public', 'sitemap.xml');
 
-const siteUrl = 'https://60dayscalculator.com';
+const siteUrl = 'https://recruitmentlastdatetoapply.github.io';
 
 const categories = ['technology', 'business', 'health', 'science', 'lifestyle', 'world', 'education', 'sports'];
 const authors = ['sarah-mitchell', 'dr-james-chen', 'emily-rodriguez', 'michael-park', 'david-thompson'];

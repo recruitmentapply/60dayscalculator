@@ -3,7 +3,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
-  description: 'Get in touch with the 60daysCalculator editorial team. We welcome feedback, tips, corrections, and partnership inquiries.',
+  description: 'Get in touch with the Recruitment Last Date To Apply editorial team. We welcome feedback, tips, corrections, and partnership inquiries.',
 };
 
 export default function ContactPage() {

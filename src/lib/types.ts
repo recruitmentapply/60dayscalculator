@@ -1,5 +1,5 @@
 // ============================================
-// 60daysCalculator - Type Definitions
+// Recruitment Last Date To Apply - Type Definitions
 // ============================================
 
 export interface Article {

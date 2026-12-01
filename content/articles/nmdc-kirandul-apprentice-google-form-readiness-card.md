@@ -15,7 +15,7 @@ metaTitle: "NMDC Apprentice Google Form 2026: Details to Keep Ready"
 metaDescription: "NMDC Kirandul gives the apprentice Google Form only at the help desk on walk-in day. Printable card of every detail to keep ready before the 1 PM cut-off."
 focusKeyword: "nmdc apprentice google form"
 factChecked: true
-factCheckedBy: "60daysCalculator Editorial Team"
+factCheckedBy: "Recruitment Last Date To Apply Editorial Team"
 expertReviewed: false
 expertReviewedBy: ""
 sources:

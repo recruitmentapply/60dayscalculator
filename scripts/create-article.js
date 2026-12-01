@@ -2,7 +2,7 @@
 
 /**
  * ============================================
- * 60daysCalculator - Article Creator CLI
+ * Recruitment Last Date To Apply - Article Creator CLI
  * ============================================
  * 
  * Usage:
@@ -171,7 +171,7 @@ Understanding these trends is crucial whether you're a professional in the field
 
 As we look to the future, several emerging trends deserve attention. The intersection of ${selectedTags.slice(0, 2).join(' and ')} is particularly promising, with experts predicting significant breakthroughs in the coming months.
 
-The key to navigating this evolving landscape lies in maintaining a balance between embracing innovation and applying critical thinking. At 60daysCalculator, we remain committed to providing you with accurate, expert-verified analysis to help you make informed decisions.
+The key to navigating this evolving landscape lies in maintaining a balance between embracing innovation and applying critical thinking. At Recruitment Last Date To Apply, we remain committed to providing you with accurate, expert-verified analysis to help you make informed decisions.
 
 ## Conclusion
 
@@ -209,14 +209,14 @@ featuredImage: "/images/articles/${slug}.jpg"
 featuredImageAlt: "${title.replace(/"/g, '\\"')}"
 published: true
 featured: ${featured}
-metaTitle: "${title.replace(/"/g, '\\"')} | 60daysCalculator"
+metaTitle: "${title.replace(/"/g, '\\"')} | Recruitment Last Date To Apply"
 metaDescription: "${excerpt.replace(/"/g, '\\"')}"
 sources:
   - "https://research.example.com/study-${slug}"
   - "Journal of ${category} Studies, Vol. 24, 2026"
   - "Official ${category} Industry Report Q1 2026"
 factChecked: true
-factCheckedBy: "60daysCalculator Editorial Team"
+factCheckedBy: "Recruitment Last Date To Apply Editorial Team"
 lastReviewedDate: "${articleDate}"
 expertReviewed: true
 ---
@@ -230,7 +230,7 @@ ${content}`;
 }
 
 function createBatchArticles(count = 15) {
-  console.log(`\n Creating ${count} articles for 60daysCalculator...\n`);
+  console.log(`\n Creating ${count} articles for Recruitment Last Date To Apply...\n`);
 
   const allSamples = [];
   Object.entries(sampleArticles).forEach(([category, articles]) => {
@@ -292,7 +292,7 @@ if (args.includes('--batch')) {
 } else {
   console.log(`
   ============================================
-   60daysCalculator - Article Creator
+   Recruitment Last Date To Apply - Article Creator
   ============================================
 
   Usage:

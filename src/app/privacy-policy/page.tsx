@@ -3,7 +3,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'Read our privacy policy to understand how 60daysCalculator collects, uses, and protects your personal information.',
+  description: 'Read our privacy policy to understand how Recruitment Last Date To Apply collects, uses, and protects your personal information.',
 };
 
 export default function PrivacyPolicyPage() {
