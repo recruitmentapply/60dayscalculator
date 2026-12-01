@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://recruitmentlastdatetoapply.github.io/:path*",
+      "permanent": true
+    }
+  ]
+}
