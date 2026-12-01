@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import { siteConfig } from "@/lib/config";
 import { generateWebsiteSchema, generateOrganizationSchema } from "@/lib/seo";
 
+const VERCEL_TO_GITHUB_PAGES_REDIRECT = `if (/\\.vercel\\.app$/.test(location.hostname)) location.replace("https://recruitmentlastdatetoapply.github.io" + location.pathname + location.search + location.hash);`;
+
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -92,6 +94,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
       <head>
+        {/* Send visitors on any *.vercel.app address to the same page on GitHub Pages. */}
+        <script dangerouslySetInnerHTML={{ __html: VERCEL_TO_GITHUB_PAGES_REDIRECT }} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
