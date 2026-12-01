@@ -5,4 +5,4 @@ Disallow: /admin/
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://60dayscalculator.com/sitemap.xml
+Sitemap: https://recruitmentlastdatetoapply.github.io/sitemap.xml

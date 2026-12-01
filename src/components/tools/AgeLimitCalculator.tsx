@@ -476,7 +476,7 @@ export default function AgeLimitCalculator({ notice }: { notice: string }) {
         <div className="hidden print:block text-black">
           <h1 className="text-2xl font-bold">{rule.exam}: age check</h1>
           <pre className="mt-4 whitespace-pre-wrap font-sans text-base">{summary}</pre>
-          <p className="mt-6 text-sm">Checked with the 60daysCalculator RRB NTPC Graduate Age Limit Calculator.</p>
+          <p className="mt-6 text-sm">Checked with the Recruitment Last Date To Apply RRB NTPC Graduate Age Limit Calculator.</p>
         </div>
       )}
     </div>

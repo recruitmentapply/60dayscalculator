@@ -3,7 +3,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'Read the terms and conditions for using the 60daysCalculator website.',
+  description: 'Read the terms and conditions for using the Recruitment Last Date To Apply website.',
 };
 
 export default function TermsPage() {
@@ -15,7 +15,7 @@ export default function TermsPage() {
         <p className="text-sm text-gray-400 mb-8">Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
         <div className="prose prose-gray max-w-none prose-headings:font-bold prose-h2:text-xl prose-h2:mt-8 prose-h2:mb-3 prose-p:text-sm prose-p:text-gray-600 prose-p:leading-relaxed prose-li:text-sm prose-li:text-gray-600">
           <h2>1. Acceptance of Terms</h2>
-          <p>By accessing and using 60daysCalculator, you accept and agree to be bound by these terms and conditions.</p>
+          <p>By accessing and using Recruitment Last Date To Apply, you accept and agree to be bound by these terms and conditions.</p>
           <h2>2. Use of Content</h2>
           <p>All content on this website is protected by copyright. You may read, share, and link to our articles for personal, non-commercial use. Reproduction or redistribution of our content without permission is prohibited.</p>
           <h2>3. User Conduct</h2>
@@ -23,7 +23,7 @@ export default function TermsPage() {
           <h2>4. Disclaimer</h2>
           <p>While we strive for accuracy, the information on this website is provided &ldquo;as is&rdquo; without warranties of any kind. We do not guarantee the completeness or reliability of any information.</p>
           <h2>5. Limitation of Liability</h2>
-          <p>60daysCalculator shall not be liable for any direct, indirect, incidental, or consequential damages arising from your use of this website.</p>
+          <p>Recruitment Last Date To Apply shall not be liable for any direct, indirect, incidental, or consequential damages arising from your use of this website.</p>
           <h2>6. External Links</h2>
           <p>Our website may contain links to external sites. We are not responsible for the content or privacy practices of those sites.</p>
           <h2>7. Modifications</h2>

@@ -1,4 +1,4 @@
-# 60daysCalculator - Your Trusted News & Insights Hub
+# Recruitment Last Date To Apply - Your Trusted News & Insights Hub
 
 A modern, SEO-optimized news blog built with Next.js. No database required - all articles are stored as Markdown files.
 
@@ -81,7 +81,7 @@ Your article content in Markdown...
 ## Project Structure
 
 ```
-60dayscalculator/
+recruitmentlastdatetoapply/
 ├── content/articles/       # Markdown article files (no database!)
 ├── public/                 # Static assets
 ├── scripts/
@@ -133,7 +133,7 @@ This project is deployed on **Vercel** (recommended for Next.js).
 
 - Push to `main` branch → Vercel auto-builds and deploys
 - Every PR gets an automatic preview deployment
-- Custom domain: `60dayscalculator.com`
+- Custom domain: `recruitmentlastdatetoapply.github.io`
 
 ### Admin CMS
 

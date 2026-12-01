@@ -5,7 +5,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 
 export const metadata: Metadata = {
   title: 'About Us - Our Mission, Team & Editorial Standards',
-  description: 'Learn about 60daysCalculator, our expert editorial team, fact-checking process, and commitment to delivering trusted, expert-verified news and insights.',
+  description: 'Learn about Recruitment Last Date To Apply, our expert editorial team, fact-checking process, and commitment to delivering trusted, expert-verified news and insights.',
 };
 
 export default function AboutPage() {
@@ -13,13 +13,13 @@ export default function AboutPage() {
     <div className="max-w-4xl mx-auto px-4 py-6">
       <Breadcrumb items={[{ name: 'Home', url: '/' }, { name: 'About Us', url: '/about' }]} />
 
-      <h1 className="text-4xl font-black text-gray-900 mb-8">About 60daysCalculator</h1>
+      <h1 className="text-4xl font-black text-gray-900 mb-8">About Recruitment Last Date To Apply</h1>
 
       {/* Mission */}
       <section className="bg-white rounded-2xl border border-gray-100 p-8 mb-8">
         <h2 className="text-2xl font-black text-gray-900 mb-4">Our Mission</h2>
         <p className="text-gray-600 leading-relaxed mb-4">
-          At 60daysCalculator, we believe everyone deserves access to accurate, well-researched, and expert-verified information. Our mission is to deliver daily news and in-depth analysis across technology, business, health, science, and lifestyle topics -- all held to the highest editorial standards.
+          At Recruitment Last Date To Apply, we believe everyone deserves access to accurate, well-researched, and expert-verified information. Our mission is to deliver daily news and in-depth analysis across technology, business, health, science, and lifestyle topics -- all held to the highest editorial standards.
         </p>
         <p className="text-gray-600 leading-relaxed">
           We publish 10-20 fresh articles every day, each written by credentialed experts, fact-checked by our editorial team, and reviewed for accuracy before publication. Our goal is to be your most trusted source for news that matters.

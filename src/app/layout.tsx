@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     "lifestyle",
     "world news",
     "expert analysis",
-    "60dayscalculator",
+    "recruitmentlastdatetoapply",
   ],
   authors: [{ name: siteConfig.publisher.name }],
   creator: siteConfig.publisher.name,
@@ -100,7 +100,7 @@ export default function RootLayout({
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <link rel="alternate" type="application/rss+xml" title="60daysCalculator RSS" href="/rss.xml" />
+        <link rel="alternate" type="application/rss+xml" title="Recruitment Last Date To Apply RSS" href="/rss.xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}

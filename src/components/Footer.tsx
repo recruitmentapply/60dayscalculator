@@ -15,10 +15,10 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <Link href="/" className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-black text-lg">60</span>
+                <span className="text-white font-black text-lg">RL</span>
               </div>
               <div>
-                <h2 className="text-lg font-black text-white">60days<span className="text-blue-400">Calculator</span></h2>
+                <h2 className="text-lg font-black text-white">Recruitment Last Date <span className="text-blue-400">To Apply</span></h2>
                 <p className="text-[10px] text-gray-500 tracking-widest uppercase">Trusted News & Insights</p>
               </div>
             </Link>
@@ -105,7 +105,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-2">
-          <p className="text-xs text-gray-500">&copy; {currentYear} 60daysCalculator. All rights reserved.</p>
+          <p className="text-xs text-gray-500">&copy; {currentYear} Recruitment Last Date To Apply. All rights reserved.</p>
           <p className="text-xs text-gray-500">Made with integrity. Every article is fact-checked and expert-reviewed.</p>
         </div>
       </div>

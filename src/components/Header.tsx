@@ -40,11 +40,11 @@ export default function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
             <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
-              <span className="text-white font-black text-lg">60</span>
+              <span className="text-white font-black text-lg">RL</span>
             </div>
             <div>
-              <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight">
-                60days<span className="text-blue-600">Calculator</span>
+              <h1 className="text-base sm:text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-tight">
+                Recruitment Last Date <span className="text-blue-600">To Apply</span>
               </h1>
               <p className="text-[10px] text-gray-500 tracking-widest uppercase -mt-0.5">Trusted News & Insights</p>
             </div>

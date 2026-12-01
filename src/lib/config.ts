@@ -1,24 +1,24 @@
 // ============================================
-// Site Configuration - 60daysCalculator
+// Site Configuration - Recruitment Last Date To Apply
 // ============================================
 
 import { SiteConfig, Author, Category } from './types';
 
 export const siteConfig: SiteConfig = {
-  name: '60daysCalculator',
-  title: '60daysCalculator - Your Trusted News & Insights Hub',
+  name: 'Recruitment Last Date To Apply',
+  title: 'Recruitment Last Date To Apply - Your Trusted News & Insights Hub',
   description: 'Stay informed with expert-verified news, in-depth analysis, and trusted insights across technology, business, health, science, and lifestyle. Updated daily with 10-20 fresh articles.',
-  url: 'https://60dayscalculator.com',
+  url: 'https://recruitmentlastdatetoapply.github.io',
   language: 'en-US',
   logo: '/images/logos/logo.svg',
   favicon: '/favicon.ico',
   social: {
-    twitter: 'https://twitter.com/60dayscalculator',
-    facebook: 'https://facebook.com/60dayscalculator',
-    instagram: 'https://instagram.com/60dayscalculator',
+    twitter: 'https://twitter.com/recruitmentlastdatetoapply',
+    facebook: 'https://facebook.com/recruitmentlastdatetoapply',
+    instagram: 'https://instagram.com/recruitmentlastdatetoapply',
   },
   publisher: {
-    name: '60daysCalculator Media',
+    name: 'Recruitment Last Date To Apply Media',
     logo: '/images/logos/logo.svg',
   },
 };
