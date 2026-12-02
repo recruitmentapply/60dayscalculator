@@ -30,6 +30,7 @@ function generateSitemap() {
     { url: `${siteUrl}/tools/nmdc-kirandul-walk-in-day-finder/`, changefreq: 'weekly', priority: '0.8' },
     { url: `${siteUrl}/tools/rrb-ntpc-graduate-last-date-2026/`, changefreq: 'weekly', priority: '0.8' },
     { url: `${siteUrl}/tools/rrb-ntpc-graduate-age-limit-calculator-2026/`, changefreq: 'weekly', priority: '0.8' },
+    { url: `${siteUrl}/tools/sbi-rajbhasha-adhikari-last-date-2026/`, changefreq: 'daily', priority: '0.9' },
   ];
 
   // Category pages

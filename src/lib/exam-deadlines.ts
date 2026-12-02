@@ -41,6 +41,10 @@ export interface ExamDeadlines {
   notice: string;
   portalName: string;
   portalUrl: string;
+  /** Direct link to the online application form, when the notice gives one. */
+  applyUrl?: string;
+  /** Direct link to the official notice PDF. */
+  noticeUrl?: string;
   checkedOn: string;
   milestones: Milestone[];
   age?: AgeRule;
@@ -213,6 +217,42 @@ export const RRB_NTPC_GRADUATE_2026_POSTS = [
   { post: 'Chief Commercial cum Ticket Supervisor', vacancies: 127 },
 ];
 
+// ---------------------------------------------
+// SBI Rajbhasha Adhikari 2026 (Advt. CRPD/SCO/2026-27/32, dated 30.11.2026)
+// Dates from the official advertisement and the SBI careers page. Checked 2 Dec 2026.
+// The notice gives no closing time and no separate print deadline.
+// ---------------------------------------------
+export const SBI_RAJBHASHA_ADHIKARI_2026: ExamDeadlines = {
+  id: 'sbi-rajbhasha-adhikari-2026',
+  shortName: 'SBI Rajbhasha Adhikari 2026',
+  fullName: 'SBI Rajbhasha Adhikari Recruitment 2026',
+  notice: 'Advt. CRPD/SCO/2026-27/32',
+  portalName: 'sbi.bank.in/web/careers',
+  portalUrl: 'https://sbi.bank.in/web/careers/current-openings',
+  applyUrl: 'https://ibpsreg.ibps.in/sbirajmoct26/',
+  noticeUrl:
+    'https://sbi.bank.in/documents/77530/57941334/30112026_Detail_+ADV_CRPD_SCO_2026_27_32.pdf/d805baf5-13d7-3374-429c-f72596f259b1?t=1796019459598',
+  checkedOn: '2026-12-02',
+  milestones: [
+    { id: 'notice', label: 'Advertisement published', date: '2026-11-30' },
+    {
+      id: 'apply',
+      label: 'Online registration and fee payment',
+      start: '2026-11-30',
+      end: '2026-12-20',
+      note: 'Registration counts only once the fee is paid. The notice gives no closing time, so do not leave it to the last evening.',
+    },
+    {
+      id: 'print',
+      label: 'Print application form and e-receipt',
+      tbaText: 'No separate deadline in the notice. Print right after paying; the portal lets you reprint later.',
+    },
+    { id: 'call', label: 'Call letter for the online test', tbaText: 'Will be uploaded on the SBI careers page. No date given.' },
+    { id: 'test', label: 'Online written test', tbaText: 'Tentatively January 2027, as per the notice. No exact date yet.' },
+  ],
+};
+
 export const EXAMS: Record<string, ExamDeadlines> = {
   [RRB_NTPC_GRADUATE_2026.id]: RRB_NTPC_GRADUATE_2026,
+  [SBI_RAJBHASHA_ADHIKARI_2026.id]: SBI_RAJBHASHA_ADHIKARI_2026,
 };
