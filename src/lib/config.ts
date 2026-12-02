@@ -32,22 +32,25 @@ export const REPORT_URL =
   encodeURIComponent('Recruitment name:\nWhat is wrong or missing:\nLink to the official notice:\n');
 
 /** The person who maintains the site and checks the dates. */
-export const MAINTAINER = 'Supraja';
+export const MAINTAINER = 'Bethi Supraja';
+
+/** Author page of the maintainer. */
+export const MAINTAINER_URL = '/author/supraja/';
+
+/** Public contact email for corrections and questions. */
+export const CONTACT_EMAIL = 'suprajaprakash16@gmail.com';
 
 export const authors: Author[] = [
   {
-    name: 'Supraja',
+    name: 'Bethi Supraja',
     slug: 'supraja',
-    bio: 'Supraja is a passionate education and technology writer with a B.Tech in Computer Science and Engineering. She specializes in making complex educational topics accessible and actionable for readers.',
-    avatar: '/images/authors/supraja.jpg',
-    role: 'Editor & Writer',
-    expertise: ['Education', 'Technology', 'Computer Science', 'EdTech'],
-    socialLinks: {
-      twitter: 'https://twitter.com/supraja',
-      linkedin: 'https://linkedin.com/in/supraja',
-    },
-    credentials: ['B.Tech in Computer Science & Engineering'],
-    experience: '5+ years in education and technology content writing',
+    bio: 'Bethi Supraja runs Recruitment Last Date To Apply and checks every last date on it against the recruiting organisation’s official notice. She holds a B.Tech degree.',
+    avatar: '',
+    role: 'Maintainer and date checker',
+    expertise: ['Reading official recruitment notices', 'Tracking application deadlines and corrigenda'],
+    socialLinks: {},
+    credentials: ['B.Tech'],
+    experience: '',
   },
 ];
 

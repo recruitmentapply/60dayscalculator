@@ -22,7 +22,9 @@ export default function PrivacyPolicyPage() {
           <p>“Remind me” buttons open Google Calendar, and listing links open official recruitment websites. Those sites have their own privacy policies. We never see what you add to your calendar.</p>
           <h2>4. Reporting a wrong date</h2>
           <p>Reports are made as public GitHub issues. Whatever you write there, and your GitHub username, are visible to anyone. Do not include personal details you want to keep private.</p>
-          <h2>5. Changes to this policy</h2>
+          <h2>5. Email</h2>
+          <p>If you email suprajaprakash16@gmail.com, your message and address are used only to reply and to correct the site. They are not shared or added to any list.</p>
+          <h2>6. Changes to this policy</h2>
           <p>If the site ever starts collecting anything, this page will be updated first, and the change will be stated here.</p>
         </div>
       </div>

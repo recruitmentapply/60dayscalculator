@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MAINTAINER, REPORT_URL } from '@/lib/config';
+import { MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL, REPORT_URL } from '@/lib/config';
 
 export default function Footer() {
   return (
@@ -8,7 +8,11 @@ export default function Footer() {
         <div>
           <p className="font-black text-white">Recruitment Last Date To Apply</p>
           <p className="mt-2 leading-relaxed">
-            An independent site, run by {MAINTAINER}. It is not run by, or connected with, any government body, bank or
+            An independent site, run by{' '}
+            <Link href={MAINTAINER_URL} className="text-white underline underline-offset-2">
+              {MAINTAINER}
+            </Link>
+            . It is not run by, or connected with, any government body, bank or
             recruitment board. Always apply on the official website linked from each listing.
           </p>
         </div>
@@ -21,6 +25,11 @@ export default function Footer() {
           <li>
             <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white underline-offset-2 hover:underline">
               Report a wrong date or a missing recruitment
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white underline-offset-2 hover:underline">
+              {CONTACT_EMAIL}
             </a>
           </li>
           <li>

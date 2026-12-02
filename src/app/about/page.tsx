@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { siteConfig, MAINTAINER, REPORT_URL } from '@/lib/config';
+import { siteConfig, MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL, REPORT_URL } from '@/lib/config';
 import { RECRUITMENTS, SITE_CHECKED_AT, formatDate } from '@/lib/recruitments';
 
 export const metadata: Metadata = {
@@ -24,7 +24,11 @@ export default function AboutPage() {
 
       <h2 className="text-xl font-black text-gray-900 mt-8">Who runs it</h2>
       <p className="mt-2">
-        The site is run and its dates are checked by {MAINTAINER}. It is an independent site. It is not run by, or
+        The site is run and its dates are checked by{' '}
+        <Link href={MAINTAINER_URL} className="text-blue-700 underline">
+          {MAINTAINER}
+        </Link>{' '}
+        (B.Tech). It is an independent site. It is not run by, or
         connected with, any government body, bank or recruitment board, and it does not charge or collect anything from
         visitors.
       </p>
@@ -55,7 +59,11 @@ export default function AboutPage() {
 
       <h2 className="text-xl font-black text-gray-900 mt-8">Corrections and contact</h2>
       <p className="mt-2">
-        If a date here does not match the official notice, or a recruitment is missing, please{' '}
+        If a date here does not match the official notice, or a recruitment is missing, email{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">
+          {CONTACT_EMAIL}
+        </a>{' '}
+        or{' '}
         <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
           report it on GitHub
         </a>{' '}

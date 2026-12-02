@@ -74,10 +74,11 @@ export function generateOrganizationSchema() {
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.publisher.logo}`,
     description: siteConfig.description,
+    contactPoint: { '@type': 'ContactPoint', contactType: 'corrections', email: 'suprajaprakash16@gmail.com' },
   };
 }
 
-// Generate Author JSON-LD (E-E-A-T)
+// Generate Author JSON-LD. Only facts the author has confirmed.
 export function generateAuthorSchema(author: {
   name: string;
   slug: string;
@@ -87,24 +88,22 @@ export function generateAuthorSchema(author: {
   credentials: string[];
   socialLinks: Record<string, string | undefined>;
 }) {
+  const sameAs = Object.values(author.socialLinks).filter(Boolean);
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: author.name,
-    url: `${siteConfig.url}/author/${author.slug}`,
-    image: author.avatar.startsWith('http')
-      ? author.avatar
-      : `${siteConfig.url}${author.avatar}`,
+    url: `${siteConfig.url}/author/${author.slug}/`,
+    ...(author.avatar && {
+      image: author.avatar.startsWith('http') ? author.avatar : `${siteConfig.url}${author.avatar}`,
+    }),
     description: author.bio,
     jobTitle: author.role,
-    worksFor: {
-      '@type': 'Organization',
-      name: siteConfig.publisher.name,
-    },
-    sameAs: Object.values(author.socialLinks).filter(Boolean),
-    hasCredential: author.credentials.map(c => ({
+    worksFor: { '@type': 'Organization', name: siteConfig.publisher.name, url: siteConfig.url },
+    ...(sameAs.length > 0 && { sameAs }),
+    hasCredential: author.credentials.map((c) => ({
       '@type': 'EducationalOccupationalCredential',
-      credentialCategory: 'certification',
+      credentialCategory: 'degree',
       name: c,
     })),
   };
