@@ -68,6 +68,10 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Google Search Console ownership verification (HTML tag method).
+  verification: {
+    google: "wZ8MMihiO4fU7dEYKMgnjyfAd2uW_z3_F3jq5d_GeRQ",
+  },
   alternates: {
     canonical: siteConfig.url,
     types: {
