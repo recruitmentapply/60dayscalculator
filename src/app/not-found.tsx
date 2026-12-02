@@ -1,8 +1,16 @@
 import Link from 'next/link';
 
+// Pages that moved. GitHub Pages serves this 404 page for any unknown path, so a tiny script
+// sends visitors from an old address to the new one. Add an entry whenever a page URL changes.
+const MOVED: Record<string, string> = {
+  '/tools/sbi-rajbhasha-adhikari-last-date-2026/': '/sbi-rajbhasha-adhikari-last-date-2026/',
+};
+const REDIRECT_SCRIPT = `(function(){var m=${JSON.stringify(MOVED)};var p=location.pathname;if(p.slice(-1)!=='/')p+='/';if(m[p])location.replace(m[p]+location.search+location.hash);})();`;
+
 export default function NotFound() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-20 text-center">
+      <script dangerouslySetInnerHTML={{ __html: REDIRECT_SCRIPT }} />
       <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-purple-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
         <span className="text-5xl font-black text-blue-300">404</span>
       </div>

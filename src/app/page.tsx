@@ -9,7 +9,7 @@ const DESCRIPTION =
   'Last dates to apply for Indian government recruitments, sorted by the nearest deadline, with days left and the official notice for each. Every date is checked against the official notice.';
 
 export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | ${siteConfig.name}` },
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${siteConfig.url}/` },
   openGraph: { title: TITLE, description: DESCRIPTION, url: `${siteConfig.url}/`, type: 'website' },
