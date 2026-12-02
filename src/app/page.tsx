@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import HomeDeadlines from '@/components/home/HomeDeadlines';
-import { siteConfig, REPORT_URL } from '@/lib/config';
+import { siteConfig, REPORT_URL, MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL } from '@/lib/config';
 import { RECRUITMENTS, SITE_CHECKED_AT, formatDate } from '@/lib/recruitments';
 
 const TITLE = 'Government Job Last Dates 2026: Closing Soon, Days Left and Official Links';
@@ -80,6 +80,12 @@ export default function HomePage() {
         <p className="text-gray-600 mt-1.5 text-sm sm:text-base">
           Nearest deadline first. Every date comes from the official notice, and every row shows when we checked it.
         </p>
+        <p className="text-sm text-gray-600 mt-1">
+          Dates checked by{' '}
+          <Link href={MAINTAINER_URL} className="font-semibold text-blue-700 underline">
+            {MAINTAINER}
+          </Link>
+        </p>
       </header>
 
       <HomeDeadlines />
@@ -108,7 +114,11 @@ export default function HomePage() {
           </li>
         </ol>
         <p className="mt-3 text-sm text-gray-500">
-          Sources last checked: {formatDate(SITE_CHECKED_AT)}. Read more on the{' '}
+          Sources last checked: {formatDate(SITE_CHECKED_AT)} by{' '}
+          <Link href={MAINTAINER_URL} className="text-blue-700 underline">
+            {MAINTAINER}
+          </Link>
+          . Read more on the{' '}
           <Link href="/about/" className="text-blue-700 underline">
             About page
           </Link>
@@ -148,7 +158,13 @@ export default function HomePage() {
         >
           Report it on GitHub ↗
         </a>
-        <p className="mt-2 text-xs text-gray-500">Reports are public and need a free GitHub account.</p>
+        <p className="mt-2 text-sm text-gray-600">
+          Or email{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">
+            {CONTACT_EMAIL}
+          </a>
+          . GitHub reports are public and need a free GitHub account.
+        </p>
       </section>
     </div>
   );

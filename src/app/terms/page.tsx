@@ -31,7 +31,7 @@ export default function TermsPage() {
           <h2>8. Governing Law</h2>
           <p>These terms shall be governed by and construed in accordance with applicable laws.</p>
           <h2>9. Contact</h2>
-          <p>For questions about these terms, open an issue on the <a href="https://github.com/recruitmentlastdatetoapply/recruitmentlastdatetoapply.github.io/issues" className="text-blue-700 underline">site’s GitHub page</a>.</p>
+          <p>For questions about these terms, email suprajaprakash16@gmail.com.</p>
         </div>
       </div>
     </div>
