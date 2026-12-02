@@ -8,20 +8,14 @@ export default function NotFound() {
       </div>
       <h1 className="text-3xl font-black text-gray-900 mb-4">Page Not Found</h1>
       <p className="text-gray-500 mb-8 leading-relaxed">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved. Don&apos;t worry, you can find plenty of other articles on our homepage.
+        This page doesn’t exist or has been moved. The current last dates are on the homepage.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Link
           href="/"
           className="px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors"
         >
-          Go to Homepage
-        </Link>
-        <Link
-          href="/search"
-          className="px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-colors"
-        >
-          Search Articles
+          See the last dates
         </Link>
       </div>
     </div>

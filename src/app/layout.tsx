@@ -22,15 +22,11 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   keywords: [
-    "news",
-    "technology",
-    "business",
-    "health",
-    "science",
-    "lifestyle",
-    "world news",
-    "expert analysis",
-    "recruitmentlastdatetoapply",
+    "recruitment last date to apply",
+    "government job last date",
+    "sarkari job last date",
+    "last date to apply govt jobs",
+    "govt jobs closing this week",
   ],
   authors: [{ name: siteConfig.publisher.name }],
   creator: siteConfig.publisher.name,
@@ -41,7 +37,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     url: siteConfig.url,
     title: siteConfig.title,
     description: siteConfig.description,
@@ -78,9 +74,6 @@ export const metadata: Metadata = {
       "application/rss+xml": "/rss.xml",
     },
   },
-  verification: {
-    google: "YOUR_GOOGLE_VERIFICATION_CODE",
-  },
 };
 
 export default function RootLayout({
@@ -92,7 +85,7 @@ export default function RootLayout({
   const orgSchema = generateOrganizationSchema();
 
   return (
-    <html lang="en" className={`${inter.variable} h-full`}>
+    <html lang="en-IN" className={`${inter.variable} h-full`}>
       <head>
         {/* Send visitors on any *.vercel.app address to the same page on GitHub Pages. */}
         <script dangerouslySetInnerHTML={{ __html: VERCEL_TO_GITHUB_PAGES_REDIRECT }} />

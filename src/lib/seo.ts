@@ -62,36 +62,18 @@ export function generateWebsiteSchema() {
         url: `${siteConfig.url}${siteConfig.publisher.logo}`,
       },
     },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
-// Generate Organization JSON-LD (E-E-A-T)
+// Generate Organization JSON-LD. Only facts that are true and visible on the site.
 export function generateOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'NewsMediaOrganization',
+    '@type': 'Organization',
     name: siteConfig.publisher.name,
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.publisher.logo}`,
-    sameAs: [
-      siteConfig.social.twitter,
-      siteConfig.social.facebook,
-      siteConfig.social.instagram,
-    ],
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'editorial',
-      email: 'editor@60dayscalculator.com',
-    },
-    foundingDate: '2024-01-01',
+    description: siteConfig.description,
   };
 }
 
