@@ -20,6 +20,9 @@ export const metadata: Metadata = {
     'sbi rajbhasha adhikari how many days left to apply',
     'sbi rajbhasha adhikari last date extended',
     'sbi rajbhasha adhikari fee payment last date',
+    'sbi rajbhasha adhikari important dates 2026',
+    'sbi rajbhasha adhikari apply online',
+    'sbi rajbhasha adhikari countdown',
     'crpd/sco/2026-27/32 last date',
   ],
   alternates: { canonical: `${siteConfig.url}${PATH}/` },
@@ -46,27 +49,27 @@ const START = formatDate(apply.start!);
 const CHECKED = formatDate(EXAM.checkedOn);
 
 const QUICK = [
-  { q: 'Last date to apply', a: LAST },
-  { q: 'Last date to pay the fee', a: `${LAST} (same day)` },
-  { q: 'Application started', a: START },
-  { q: 'Length of the window', a: '21 days' },
-  { q: 'Closing time', a: 'Not given in the notice' },
-  { q: 'Extended?', a: `No extension as of ${CHECKED}` },
-  { q: 'Last date to print', a: 'No separate deadline' },
-  { q: 'Online test', a: 'January 2027 (tentative)' },
+  { q: 'SBI Rajbhasha Adhikari apply last date', a: LAST },
+  { q: 'SBI Rajbhasha Adhikari fee payment last date', a: `${LAST} (same day)` },
+  { q: 'SBI Rajbhasha Adhikari form start date', a: START },
+  { q: 'SBI Rajbhasha Adhikari closing time', a: 'Not given in the notice' },
+  { q: 'SBI Rajbhasha Adhikari last date extended or not', a: `Not extended as of ${CHECKED}` },
+  { q: 'SBI Rajbhasha Adhikari print application last date', a: 'No separate deadline' },
+  { q: 'SBI Rajbhasha Adhikari exam date', a: 'January 2027 (tentative)' },
+  { q: 'Application window', a: '21 days' },
 ];
 
 const FAQS = [
   {
-    q: 'What is the last date to apply for SBI Rajbhasha Adhikari 2026?',
-    a: `${LAST}. Online registration and fee payment both run from ${START} to ${LAST} under ${EXAM.notice}.`,
+    q: 'What is the SBI Rajbhasha Adhikari last date to apply in 2026?',
+    a: `${LAST}. The SBI Rajbhasha Adhikari form start date was ${START}, and online registration and fee payment both run until ${LAST} under ${EXAM.notice}.`,
   },
   {
-    q: 'Is the fee payment last date also 20 December 2026?',
-    a: 'Yes. The notice gives one window for registration and fee payment. Your registration is complete only once the fee is paid, so paying is part of applying, not a later step. SC, ST and PwBD candidates pay no fee but still have to submit by the same date.',
+    q: 'What is the SBI Rajbhasha Adhikari fee payment last date?',
+    a: `${LAST}, the same day as the application. The notice gives one window for registration and fee payment.` + ' Your registration is complete only once the fee is paid, so paying is part of applying, not a later step. SC, ST and PwBD candidates pay no fee but still have to submit by the same date.',
   },
   {
-    q: 'What time does the application close on 20 December?',
+    q: 'What is the SBI Rajbhasha Adhikari closing time on 20 December?',
     a: 'The notice does not give a closing time. This page counts to 11:59 PM IST on 20 December, but you should not plan on the last evening. Apply a few days early so a failed payment or a slow site does not cost you the post.',
   },
   {
@@ -74,20 +77,24 @@ const FAQS = [
     a: `Nothing has been announced as of ${CHECKED}. SBI has extended some 2026 recruitments, such as the Circle Based Officer form, which moved from 18 to 25 February 2026, but there is no way to know in advance. Plan for 20 December. If an extension is published on the SBI careers page, this page and its countdown will switch to the new date.`,
   },
   {
-    q: 'Can I edit my application after the last date?',
+    q: 'Can I edit the SBI Rajbhasha Adhikari form after the last date?',
     a: 'No. The notice says no change or correction is allowed after the window closes. Before that, a saved but unsubmitted form can be reopened with your registration number and password, up to three times. Once you submit and move to fee payment, the form is locked.',
   },
   {
-    q: 'What is the last date to print the application?',
+    q: 'What is the SBI Rajbhasha Adhikari print application last date?',
     a: 'The notice gives no separate print deadline. Print the application form and e-receipt as soon as your payment goes through. The portal lets you reprint them later.',
   },
   {
-    q: 'Do I need to visit an SBI branch to apply or pay the fee?',
+    q: 'Do I need an SBI branch to pay the Rajbhasha Adhikari fee?',
     a: 'No. Applications are accepted only through the online link on the SBI careers page, and the fee is paid online in the same form. No other mode is accepted, and you do not send a hard copy.',
   },
   {
-    q: 'What happens after the last date?',
+    q: 'What is the SBI Rajbhasha Adhikari exam date after the last date?',
     a: 'SBI uploads call letters for the online test on its careers page. The notice says the test is tentatively in January 2027, without an exact date yet.',
+  },
+  {
+    q: 'Where is the SBI Rajbhasha Adhikari apply link and notification PDF?',
+    a: `Both are on the SBI careers page under “Recruitment of Specialist Cadre Officer on Regular Basis” (${EXAM.notice}). The notice entry does not use the words Rajbhasha Adhikari in its title, so look for the advertisement number. The apply-online link opens the IBPS-hosted registration form.`,
   },
 ];
 
@@ -156,13 +163,13 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       {/* 2. Answer line */}
       <div className="max-w-4xl rounded-2xl bg-gray-900 text-white p-5 mb-6">
         <p className="text-lg md:text-xl leading-relaxed">
-          The last date to apply for SBI Rajbhasha Adhikari 2026 is <strong className="text-orange-300">{LAST}</strong>.
-          Online registration and fee payment close together, and the notice gives no closing time, so apply a few days early.
+          SBI Rajbhasha Adhikari last date 2026: <strong className="text-orange-300">{LAST}</strong>. Online registration
+          and fee payment close together, and the notice gives no closing time, so apply a few days early.
         </p>
       </div>
 
       {/* 3 + 4. Tool inputs, result and next action */}
-      <LastDateCountdown examId={EXAM.id} />
+      <LastDateCountdown examId={EXAM.id} label="SBI Rajbhasha Adhikari" />
 
       <div className="max-w-4xl">
         {/* 5. How it works */}
@@ -178,7 +185,7 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
 
         {/* 6. Quick answers */}
         <section className="mt-12">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">Quick answers</h2>
+          <h2 className="text-2xl font-black text-gray-900 mb-3">SBI Rajbhasha Adhikari last date: quick answers</h2>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {QUICK.map((x) => (
               <div key={x.q} className="rounded-xl border border-gray-200 bg-white p-4">
@@ -191,7 +198,7 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
 
         {/* 7. Missed it / can't do it */}
         <section className="mt-12">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">Missed the last date, or stuck before it?</h2>
+          <h2 className="text-2xl font-black text-gray-900 mb-3">What if I miss the SBI Rajbhasha Adhikari last date?</h2>
           <ul className="space-y-3 text-gray-700">
             <li className="rounded-xl border border-gray-200 bg-white p-4">
               <span className="font-bold text-gray-900">Registered but didn’t pay:</span> your form is not complete. Log back in
@@ -218,7 +225,7 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
 
         {/* 8. Reference table */}
         <section className="mt-12">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">SBI Rajbhasha Adhikari 2026 important dates</h2>
+          <h2 className="text-2xl font-black text-gray-900 mb-3">SBI Rajbhasha Adhikari important dates 2026</h2>
           <div className="overflow-x-auto rounded-xl border border-gray-200">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-left">
@@ -292,7 +299,7 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
             </li>
             <li>
               <a href={EXAM.portalUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-                SBI careers: current openings
+                SBI careers: Rajbhasha Adhikari ({EXAM.notice})
               </a>
             </li>
           </ul>

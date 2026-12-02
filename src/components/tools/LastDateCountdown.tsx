@@ -30,8 +30,9 @@ function gcal(title: string, day: string, details: string): string {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export default function LastDateCountdown({ examId }: { examId: string }) {
+export default function LastDateCountdown({ examId, label }: { examId: string; label?: string }) {
   const exam = EXAMS[examId];
+  const name = label ?? exam.shortName;
   const apply = exam.milestones.find((m) => m.id === 'apply')!;
   const lastDay = apply.end!.split('T')[0];
   const firstDay = apply.start!;
@@ -104,8 +105,8 @@ export default function LastDateCountdown({ examId }: { examId: string }) {
   const remind3 = addDays(lastDay, -3);
   const details = `Last date ${formatDate(lastDay)} (${exam.notice}). Apply: ${exam.applyUrl ?? exam.portalUrl}`;
   const reminders = [
-    { label: `Remind me on ${formatDate(remind3)} (3 days before)`, href: gcal(`${exam.shortName}: 3 days left to apply`, remind3, details), show: !live || live.today <= remind3 },
-    { label: `Remind me on ${formatDate(lastDay)} (last day)`, href: gcal(`${exam.shortName}: last day to apply`, lastDay, details), show: !live || live.today <= lastDay },
+    { label: `Remind me 3 days before (${formatDate(remind3)})`, href: gcal(`${exam.shortName}: 3 days left to apply`, remind3, details), show: !live || live.today <= remind3 },
+    { label: `Add the last date to calendar (${formatDate(lastDay)})`, href: gcal(`${exam.shortName}: last day to apply`, lastDay, details), show: !live || live.today <= lastDay },
   ];
 
   const toneBox = {
@@ -134,9 +135,10 @@ export default function LastDateCountdown({ examId }: { examId: string }) {
   return (
     <section aria-labelledby="ldc-title" className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <div className={`lg:col-span-3 rounded-2xl border-2 p-5 ${live ? toneBox[live.tone] : 'border-orange-300 bg-orange-50'}`}>
-        <h2 id="ldc-title" className="text-xs font-bold uppercase tracking-wide text-gray-600">
-          Days left to apply {live ? `· today is ${formatDate(live.today)}` : ''}
+        <h2 id="ldc-title" className="text-base font-bold text-gray-900">
+          {name} countdown: how many days left to apply
         </h2>
+        <p className="text-xs text-gray-500">{live ? `Today is ${formatDate(live.today)} (IST)` : 'Live in your browser'}</p>
         <p className="text-xl font-black text-gray-900 mt-1" aria-live="polite">
           {live ? live.headline : `The last date is ${formatDate(lastDay)}.`}
         </p>
@@ -181,7 +183,7 @@ export default function LastDateCountdown({ examId }: { examId: string }) {
               rel="noopener noreferrer"
               className="inline-flex items-center min-h-[44px] px-4 rounded-xl bg-orange-600 text-white font-bold"
             >
-              Apply on the official form ↗
+              {name} apply online ↗
             </a>
           )}
           {exam.noticeUrl && (
@@ -191,7 +193,7 @@ export default function LastDateCountdown({ examId }: { examId: string }) {
               rel="noopener noreferrer"
               className="inline-flex items-center min-h-[44px] px-4 rounded-xl border border-gray-300 bg-white font-semibold text-gray-900"
             >
-              Official notice (PDF) ↗
+              Notification PDF ↗
             </a>
           )}
           <button
@@ -205,8 +207,8 @@ export default function LastDateCountdown({ examId }: { examId: string }) {
       </div>
 
       <div className="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 h-fit">
-        <h2 className="text-lg font-black text-gray-900">When will you apply?</h2>
-        <p className="text-sm text-gray-600 mt-1 mb-3">Pick your day and see how much spare time it leaves before {formatDate(lastDay)}.</p>
+        <h2 className="text-lg font-black text-gray-900">Apply before the last date</h2>
+        <p className="text-sm text-gray-600 mt-1 mb-3">Pick the day you’ll apply and see how much spare time it leaves before {formatDate(lastDay)}.</p>
         <label htmlFor="ldc-plan" className="block text-sm font-bold text-gray-900 mb-1">
           I plan to apply on
         </label>
@@ -243,7 +245,7 @@ export default function LastDateCountdown({ examId }: { examId: string }) {
           </a>
         )}
 
-        <h3 className="text-sm font-bold text-gray-900 mt-5 mb-2">Set a reminder</h3>
+        <h3 className="text-sm font-bold text-gray-900 mt-5 mb-2">{name} last date reminder</h3>
         <ul className="space-y-2">
           {reminders
             .filter((r) => r.show)
