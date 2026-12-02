@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Article } from '@/lib/types';
-import { categories } from '@/lib/config';
 import ArticleCard from './ArticleCard';
 
 interface SidebarProps {
@@ -36,24 +35,6 @@ export default function Sidebar({ recentArticles, popularTags = [] }: SidebarPro
         </div>
       </div>
 
-      {/* Categories */}
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <h3 className="font-bold text-gray-900 text-sm">Categories</h3>
-        </div>
-        <div className="p-4 grid grid-cols-2 gap-2">
-          {categories.map((cat) => (
-            <Link
-              key={cat.slug}
-              href={`/category/${cat.slug}`}
-              className="flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-gray-50 transition-colors group"
-            >
-              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: cat.color }} />
-              <span className="text-xs font-medium text-gray-600 group-hover:text-gray-900 truncate">{cat.name}</span>
-            </Link>
-          ))}
-        </div>
-      </div>
 
       {/* Popular Tags */}
       {popularTags.length > 0 && (

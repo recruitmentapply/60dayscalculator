@@ -91,11 +91,7 @@ export function generateOrganizationSchema() {
       contactType: 'editorial',
       email: 'editor@60dayscalculator.com',
     },
-    ethicsPolicy: `${siteConfig.url}/about#ethics`,
-    correctionsPolicy: `${siteConfig.url}/about#corrections`,
-    verificationFactCheckingPolicy: `${siteConfig.url}/about#fact-checking`,
     foundingDate: '2024-01-01',
-    masthead: `${siteConfig.url}/about#team`,
   };
 }
 

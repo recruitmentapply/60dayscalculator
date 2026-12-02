@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { categories } from '@/lib/config';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -10,7 +9,7 @@ export default function Footer() {
     <footer className="bg-gray-900 text-gray-300">
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link href="/" className="flex items-center gap-3 mb-4">
@@ -38,32 +37,13 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Categories */}
-          <div>
-            <h3 className="text-white font-bold mb-4 text-sm uppercase tracking-wider">Categories</h3>
-            <ul className="space-y-2">
-              {categories.map((cat) => (
-                <li key={cat.slug}>
-                  <Link href={`/category/${cat.slug}`} className="text-sm text-gray-400 hover:text-blue-400 transition-colors flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: cat.color }}></span>
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
 
           {/* Quick Links */}
           <div>
             <h3 className="text-white font-bold mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
             <ul className="space-y-2">
-              <li><Link href="/about" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">About Us</Link></li>
-              <li><Link href="/contact" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Contact Us</Link></li>
               <li><Link href="/privacy-policy" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Terms of Service</Link></li>
-              <li><Link href="/about#ethics" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Editorial Standards</Link></li>
-              <li><Link href="/about#corrections" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Corrections Policy</Link></li>
-              <li><Link href="/about#fact-checking" className="text-sm text-gray-400 hover:text-blue-400 transition-colors">Fact-Checking Policy</Link></li>
             </ul>
           </div>
 
