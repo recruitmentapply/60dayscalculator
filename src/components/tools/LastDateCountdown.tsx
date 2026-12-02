@@ -121,7 +121,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
   return (
     <section aria-labelledby="ldc-title" className="grid grid-cols-1 lg:grid-cols-5 gap-5">
       <div className={`lg:col-span-3 rounded-2xl border-2 p-5 ${live ? toneBox[live.tone] : 'border-orange-300 bg-orange-50'}`}>
-        <h2 id="ldc-title" className="text-base font-bold text-gray-900">
+        <h2 id="ldc-title" className="text-base font-bold text-gray-900 scroll-mt-6">
           {label} countdown: how many days left to apply
         </h2>
         <p className="text-xs text-gray-500">{live ? `Today is ${formatDate(live.today)} (IST)` : 'Live in your browser'}</p>
@@ -189,7 +189,9 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
       </div>
 
       <div className="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 h-fit">
-        <h2 className="text-lg font-black text-gray-900">Apply before the last date</h2>
+        <h2 id="plan-title" className="text-lg font-black text-gray-900 scroll-mt-6">
+          Apply before the last date
+        </h2>
         <p className="text-sm text-gray-600 mt-1 mb-3">
           Pick the day you’ll apply and see how much spare time it leaves before {formatDate(r.end)}.
         </p>

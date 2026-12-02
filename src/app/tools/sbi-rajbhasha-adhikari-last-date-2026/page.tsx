@@ -156,7 +156,7 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       <LastDateCountdown recruitmentId={ID} label={NAME} />
 
       {/* 4b. Every date and the days remaining */}
-      <section className="mt-10 max-w-3xl" aria-labelledby="dates-title">
+      <section id="key-dates" className="mt-10 max-w-3xl scroll-mt-6" aria-labelledby="dates-title">
         <h2 id="dates-title" className="text-2xl font-black text-gray-900">
           SBI Rajbhasha Adhikari important dates 2026
         </h2>
@@ -168,9 +168,80 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       </section>
 
       <div className="max-w-3xl">
-        {/* 5. How it works */}
+        {/* 5a. Who should use this countdown */}
+        <section className="mt-10" aria-labelledby="who-title">
+          <h2 id="who-title" className="text-2xl font-black text-gray-900">
+            Who should use this SBI Rajbhasha Adhikari countdown?
+          </h2>
+          <p className="text-gray-600 mt-1">
+            Anyone applying under advertisement {R.advtNo} who needs to finish on time. Find your situation below.
+          </p>
+          <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              {
+                who: 'You registered but have not paid the fee',
+                why: `SBI counts your registration only after the fee is paid. Pay before ${formatDate(R.feeEnd!)}.`,
+                href: '#ldc-title',
+                cta: 'See the days left',
+              },
+              {
+                who: 'You saved the form but have not submitted it',
+                why: `A saved form can be reopened only three times, and editing closes on ${formatDate(R.editEnd!)}.`,
+                href: '#plan-title',
+                cta: 'Pick the day you will finish',
+              },
+              {
+                who: 'You plan to apply in the coming days',
+                why: 'Choose your day, check it leaves spare time before the last date, and add a reminder.',
+                href: '#plan-title',
+                cta: 'Plan your application day',
+              },
+              {
+                who: 'You have already applied and paid',
+                why: `Print your application form and e-receipt. The last date for printing is ${formatDate(R.printEnd!)}.`,
+                href: '#key-dates',
+                cta: 'See every deadline',
+              },
+              {
+                who: 'You are applying to more than one recruitment',
+                why: 'Other government job last dates are on one list, nearest deadline first.',
+                href: '/',
+                cta: 'All last dates',
+              },
+            ].map((c) => (
+              <li key={c.who} className="rounded-2xl border border-gray-200 bg-white p-4 flex flex-col">
+                <p className="font-bold text-gray-900">{c.who}</p>
+                <p className="text-sm text-gray-600 mt-1 flex-1">{c.why}</p>
+                <a href={c.href} className="mt-3 text-sm font-semibold text-blue-700 underline">
+                  {c.cta}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+            <p className="font-bold text-gray-900">This countdown will not help if</p>
+            <ul className="mt-1 list-disc pl-5 space-y-1">
+              <li>
+                you want to know whether you are eligible. Read the eligibility rules in the{' '}
+                <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+                  official advertisement
+                </a>{' '}
+                first.
+              </li>
+              <li>
+                {LAST} has already passed. See{' '}
+                <a href="#missed" className="text-blue-700 underline">
+                  what to do if you missed the last date
+                </a>
+                .
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        {/* 5. How the countdown is calculated */}
         <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">How the countdown works</h2>
+          <h2 className="text-2xl font-black text-gray-900 mb-3">How the SBI Rajbhasha Adhikari days-left countdown is calculated</h2>
           <ul className="list-disc pl-5 space-y-2 text-gray-700">
             <li>It counts to the end of {LAST} in Indian Standard Time (11:59 PM IST), because neither the notice nor the application page gives a time.</li>
             <li>Fee payment is part of the deadline: the notice says registration is complete only once the fee is paid.</li>
@@ -314,7 +385,9 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
 
         {/* 7. Missed it or stuck */}
         <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">What if I miss the SBI Rajbhasha Adhikari last date?</h2>
+          <h2 id="missed" className="text-2xl font-black text-gray-900 mb-3 scroll-mt-6">
+            What if I miss the SBI Rajbhasha Adhikari last date?
+          </h2>
           <ul className="space-y-3 text-gray-700">
             <li className="rounded-xl border border-gray-200 bg-white p-4">
               <span className="font-bold text-gray-900">Registered but didn’t pay:</span> your registration is not complete.
