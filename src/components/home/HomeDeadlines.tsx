@@ -69,7 +69,15 @@ function Row({ r, now }: { r: Recruitment; now: number | null }) {
             {r.organisation} · {r.orgType}
           </p>
           <h3 className="text-lg font-black text-gray-900 leading-snug mt-0.5">
-            {r.orgShort} {r.post}
+            {r.pageUrl ? (
+              <a href={r.pageUrl} className="hover:underline">
+                {r.orgShort} {r.post}
+              </a>
+            ) : (
+              <>
+                {r.orgShort} {r.post}
+              </>
+            )}
           </h3>
           <p className="text-sm text-gray-600 mt-0.5">
             Advt. {r.advtNo}
@@ -120,6 +128,14 @@ function Row({ r, now }: { r: Recruitment; now: number | null }) {
         >
           Official notice ↗
         </a>
+        {r.pageUrl && (
+          <a
+            href={r.pageUrl}
+            className="inline-flex items-center min-h-[44px] px-4 rounded-xl border border-gray-300 text-sm font-semibold text-gray-900"
+          >
+            Days-left page
+          </a>
+        )}
         {st !== 'closed' && showRemind3 && (
           <a
             href={reminderLink(r, remind3, '3 days left to apply')}

@@ -124,9 +124,15 @@ export default async function AuthorPage({ params }: PageProps) {
               {checked.map((r) => (
                 <tr key={r.id} className="border-t border-gray-100 align-top">
                   <td className="px-3 py-2">
-                    <span className="font-semibold text-gray-900">
-                      {r.orgShort} {r.post}
-                    </span>
+                    {r.pageUrl ? (
+                      <Link href={r.pageUrl} className="font-semibold text-blue-700 underline">
+                        {r.orgShort} {r.post}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-gray-900">
+                        {r.orgShort} {r.post}
+                      </span>
+                    )}
                     <br />
                     <span className="text-xs text-gray-500">
                       Advt. {r.advtNo} · checked {formatDate(r.checkedOn)}

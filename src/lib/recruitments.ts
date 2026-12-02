@@ -40,6 +40,10 @@ export interface Recruitment {
   extendedFrom?: string;
   noticeUrl: string;
   applyUrl?: string;
+  /** This site's own last-date page for the recruitment, if one exists. */
+  pageUrl?: string;
+  /** Post name in Hindi, when aspirants commonly search for it that way. */
+  hindiName?: string;
   /** The official page where the row was checked. */
   sourcePage: string;
   checkedOn: string;
@@ -81,13 +85,18 @@ export const RECRUITMENTS: Recruitment[] = [
     noticeUrl:
       'https://sbi.bank.in/documents/77530/57941334/30112026_Detail_+ADV_CRPD_SCO_2026_27_32.pdf/d805baf5-13d7-3374-429c-f72596f259b1?t=1796019459598',
     applyUrl: 'https://ibpsreg.ibps.in/sbirajmoct26/',
+    pageUrl: '/tools/sbi-rajbhasha-adhikari-last-date-2026/',
+    hindiName: 'राजभाषा अधिकारी',
     sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
     checkedOn: '2026-12-02',
     notes: [
       'Registration and fee payment close on the same day.',
       'The notice gives no closing time and no separate print deadline.',
     ],
-    changes: [{ date: '2026-12-02', text: 'Added from the official advertisement.' }],
+    changes: [
+      { date: '2026-12-02', text: 'Added from the official advertisement.' },
+      { date: '2026-12-02', text: 'Re-checked the SBI careers page at 5:30 PM IST: no corrigendum or extension listed.' },
+    ],
   },
   {
     id: 'exim-bank-mt-manager-2026',
