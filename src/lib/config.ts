@@ -2,7 +2,7 @@
 // Site Configuration - Recruitment Last Date To Apply
 // ============================================
 
-import { SiteConfig, Author, Category } from './types';
+import { SiteConfig, Author } from './types';
 
 export const siteConfig: SiteConfig = {
   name: 'Recruitment Last Date To Apply',
@@ -23,16 +23,6 @@ export const siteConfig: SiteConfig = {
   },
 };
 
-export const categories: Category[] = [
-  { name: 'Technology', slug: 'technology', description: 'Latest tech news, AI, software, gadgets and digital innovation', color: '#3B82F6' },
-  { name: 'Business', slug: 'business', description: 'Business news, startups, finance, markets and economy', color: '#10B981' },
-  { name: 'Health', slug: 'health', description: 'Health tips, medical news, wellness and fitness', color: '#EF4444' },
-  { name: 'Science', slug: 'science', description: 'Scientific discoveries, research, space and environment', color: '#8B5CF6' },
-  { name: 'Lifestyle', slug: 'lifestyle', description: 'Lifestyle tips, travel, food, culture and entertainment', color: '#F59E0B' },
-  { name: 'World', slug: 'world', description: 'International news, politics, and global affairs', color: '#06B6D4' },
-  { name: 'Education', slug: 'education', description: 'Education news, learning resources, and academic insights', color: '#EC4899' },
-  { name: 'Sports', slug: 'sports', description: 'Sports news, scores, analysis and athlete stories', color: '#F97316' },
-];
 
 export const authors: Author[] = [
   {
@@ -55,6 +45,3 @@ export function getAuthorBySlug(slug: string): Author | undefined {
   return authors.find(a => a.slug === slug);
 }
 
-export function getCategoryBySlug(slug: string): Category | undefined {
-  return categories.find(c => c.slug === slug);
-}

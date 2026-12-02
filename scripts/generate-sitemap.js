@@ -13,8 +13,7 @@ const outputPath = path.join(__dirname, '..', 'public', 'sitemap.xml');
 
 const siteUrl = 'https://recruitmentlastdatetoapply.github.io';
 
-const categories = ['technology', 'business', 'health', 'science', 'lifestyle', 'world', 'education', 'sports'];
-const authors = ['sarah-mitchell', 'dr-james-chen', 'emily-rodriguez', 'michael-park', 'david-thompson'];
+const authors = ['supraja'];
 
 function generateSitemap() {
   const now = new Date().toISOString();
@@ -22,22 +21,11 @@ function generateSitemap() {
   // Static pages
   const staticPages = [
     { url: `${siteUrl}/`, changefreq: 'daily', priority: '1.0' },
-    { url: `${siteUrl}/about/`, changefreq: 'monthly', priority: '0.8' },
-    { url: `${siteUrl}/contact/`, changefreq: 'monthly', priority: '0.6' },
     { url: `${siteUrl}/search/`, changefreq: 'weekly', priority: '0.5' },
     { url: `${siteUrl}/privacy-policy/`, changefreq: 'yearly', priority: '0.3' },
     { url: `${siteUrl}/terms/`, changefreq: 'yearly', priority: '0.3' },
-    { url: `${siteUrl}/tools/nmdc-kirandul-walk-in-day-finder/`, changefreq: 'weekly', priority: '0.8' },
-    { url: `${siteUrl}/tools/rrb-ntpc-graduate-last-date-2026/`, changefreq: 'weekly', priority: '0.8' },
-    { url: `${siteUrl}/tools/rrb-ntpc-graduate-age-limit-calculator-2026/`, changefreq: 'weekly', priority: '0.8' },
   ];
 
-  // Category pages
-  const categoryPages = categories.map(cat => ({
-    url: `${siteUrl}/category/${cat}/`,
-    changefreq: 'daily',
-    priority: '0.8',
-  }));
 
   // Author pages
   const authorPages = authors.map(author => ({
@@ -64,7 +52,7 @@ function generateSitemap() {
     }
   }
 
-  const allPages = [...staticPages, ...categoryPages, ...authorPages, ...articlePages];
+  const allPages = [...staticPages, ...authorPages, ...articlePages];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

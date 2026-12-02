@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { categories } from '@/lib/config';
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,8 +27,6 @@ export default function Header() {
             <span className="hidden sm:inline text-yellow-400 font-semibold animate-pulse">BREAKING NEWS</span>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/about" className="hover:text-yellow-400 transition-colors">About</Link>
-            <Link href="/contact" className="hover:text-yellow-400 transition-colors">Contact</Link>
           </div>
         </div>
       </div>
@@ -84,15 +81,6 @@ export default function Header() {
             <Link href="/" className="px-3 py-2 text-sm font-semibold text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all whitespace-nowrap">
               Home
             </Link>
-            {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all whitespace-nowrap"
-              >
-                {cat.name}
-              </Link>
-            ))}
           </div>
         </div>
       </nav>
@@ -114,16 +102,6 @@ export default function Header() {
             <Link href="/" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-blue-50 rounded-md">
               Home
             </Link>
-            {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-md"
-              >
-                {cat.name}
-              </Link>
-            ))}
           </div>
         </div>
       )}
