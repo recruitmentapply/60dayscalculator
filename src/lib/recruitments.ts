@@ -34,6 +34,10 @@ export interface Recruitment {
   endTime: string | null;
   /** Last date for fee payment, when the notice gives one separately. */
   feeEnd?: string;
+  /** Last date to edit submitted application details, as printed on the official form page. */
+  editEnd?: string;
+  /** Last date to print the application, as printed on the official form page. */
+  printEnd?: string;
   /** Next official step after the last date, only if the notice states it. */
   nextStep?: string;
   /** Set only when an official corrigendum moved the last date. */
@@ -81,6 +85,8 @@ export const RECRUITMENTS: Recruitment[] = [
     end: '2026-12-20',
     endTime: null,
     feeEnd: '2026-12-20',
+    editEnd: '2026-12-20',
+    printEnd: '2027-01-04',
     nextStep: 'Online written test, tentatively January 2027 (as per the notice).',
     noticeUrl:
       'https://sbi.bank.in/documents/77530/57941334/30112026_Detail_+ADV_CRPD_SCO_2026_27_32.pdf/d805baf5-13d7-3374-429c-f72596f259b1?t=1796019459598',
@@ -90,12 +96,17 @@ export const RECRUITMENTS: Recruitment[] = [
     sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
     checkedOn: '2026-12-02',
     notes: [
-      'Registration and fee payment close on the same day.',
-      'The notice gives no closing time and no separate print deadline.',
+      'Registration, fee payment and editing of application details all close on the same day.',
+      'The official application page lists 4 Jan 2027 as the last date for printing your application.',
+      'Neither the notice nor the application page gives a closing time.',
     ],
     changes: [
       { date: '2026-12-02', text: 'Added from the official advertisement.' },
       { date: '2026-12-02', text: 'Re-checked the SBI careers page at 5:30 PM IST: no corrigendum or extension listed.' },
+      {
+        date: '2026-12-02',
+        text: 'Correction, 6 PM IST: added the print deadline (4 Jan 2027) and editing closure (20 Dec 2026) from the official application page. Earlier this page said no print deadline was given.',
+      },
     ],
   },
   {
@@ -112,6 +123,7 @@ export const RECRUITMENTS: Recruitment[] = [
     end: '2026-12-11',
     endTime: null,
     feeEnd: '2026-12-11',
+    printEnd: '2026-12-26',
     nextStep: 'Written examination, tentatively December 2026 (as per the notice).',
     noticeUrl:
       'https://www.eximbankindia.in/sites/default/files/2026-11/MT%20%20M%20Recruitment%20Advertisement%2012-11-2026.pdf',

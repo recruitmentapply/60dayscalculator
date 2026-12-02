@@ -106,6 +106,7 @@ function Row({ r, now }: { r: Recruitment; now: number | null }) {
               {r.feeEnd === r.end ? ' (same day)' : ''}
             </p>
           )}
+          {r.printEnd && <p className="text-xs text-gray-500">Print by {formatDate(r.printEnd)}</p>}
         </div>
       </div>
 

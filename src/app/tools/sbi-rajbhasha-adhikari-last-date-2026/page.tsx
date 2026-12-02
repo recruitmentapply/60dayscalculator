@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import LastDateCountdown from '@/components/tools/LastDateCountdown';
+import KeyDatesTimeline from '@/components/tools/KeyDatesTimeline';
 import { siteConfig, MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL, REPORT_URL } from '@/lib/config';
 import { RECRUITMENTS, formatDate } from '@/lib/recruitments';
 
@@ -35,9 +37,9 @@ const QUICK = [
   { q: 'SBI Rajbhasha Adhikari form start date', a: START },
   { q: 'SBI Rajbhasha Adhikari closing time', a: 'Not given in the notice' },
   { q: 'SBI Rajbhasha Adhikari last date extended or not', a: `Not extended as of ${CHECKED}` },
-  { q: 'SBI Rajbhasha Adhikari print application last date', a: 'No separate deadline in the notice' },
+  { q: 'SBI Rajbhasha Adhikari print application last date', a: formatDate(R.printEnd!) },
+  { q: 'Last date to edit application details', a: `${formatDate(R.editEnd!)} (same day)` },
   { q: 'SBI Rajbhasha Adhikari exam date', a: 'January 2027 (tentative)' },
-  { q: 'Application window', a: '21 days' },
 ];
 
 const FAQS = [
@@ -59,11 +61,11 @@ const FAQS = [
   },
   {
     q: 'Can I edit the SBI Rajbhasha Adhikari form after the last date?',
-    a: 'No. A saved but unsubmitted form can be reopened with your registration number and password, and the notice allows this only three times. Check every field before you submit and pay.',
+    a: `No. The official application page gives ${formatDate(R.editEnd!)} as the last date for editing application details, the same day registration closes. A saved but unsubmitted form can be reopened with your registration number and password, and the notice allows this only three times. Check every field before you submit and pay.`,
   },
   {
     q: 'What is the SBI Rajbhasha Adhikari print application last date?',
-    a: 'The notice gives no separate print deadline. Some websites show 4 January 2027, but that date is not in the official notice. Print your application form and e-receipt as soon as the payment goes through.',
+    a: `${formatDate(R.printEnd!)}, as listed on the official application page (“Last date for printing your application”). The advertisement PDF itself does not mention it. Print your application form and e-receipt as soon as the payment goes through, rather than waiting for this date.`,
   },
   {
     q: 'Do I need an SBI branch to pay the Rajbhasha Adhikari fee?',
@@ -79,13 +81,6 @@ const FAQS = [
   },
 ];
 
-const DATES = [
-  { label: 'Advertisement published', when: formatDate(R.noticeDate!) },
-  { label: 'Online registration and fee payment', when: `${START} to ${LAST}` },
-  { label: 'Print application form and e-receipt', when: 'No separate deadline in the notice. Print right after paying.' },
-  { label: 'Call letter for the online test', when: 'Will be uploaded on the SBI careers page. No date given.' },
-  { label: 'Online written test', when: 'Tentatively January 2027, as per the notice.' },
-];
 
 export default function SbiRajbhashaAdhikariLastDatePage() {
   const others = RECRUITMENTS.filter((x) => x.id !== ID).sort((a, b) => a.end.localeCompare(b.end));
@@ -152,23 +147,156 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       <div className="rounded-2xl bg-gray-900 text-white p-4 sm:p-5 mb-5">
         <p className="text-base sm:text-lg leading-relaxed">
           SBI Rajbhasha Adhikari last date 2026: <strong className="text-orange-300">{LAST}</strong>. Online registration
-          and fee payment close together, and the notice gives no closing time, so apply a few days early.
+          and fee payment close together, and no closing time is given, so apply a few days early. Print your application by{' '}
+          {formatDate(R.printEnd!)}.
         </p>
       </div>
 
       {/* 3 + 4. Tool and result */}
       <LastDateCountdown recruitmentId={ID} label={NAME} />
 
+      {/* 4b. Every date and the days remaining */}
+      <section className="mt-10 max-w-3xl" aria-labelledby="dates-title">
+        <h2 id="dates-title" className="text-2xl font-black text-gray-900">
+          SBI Rajbhasha Adhikari important dates 2026
+        </h2>
+        <p className="text-gray-600 mt-1 mb-4">Every deadline in one place, with the days remaining for each, counted in IST.</p>
+        <KeyDatesTimeline recruitmentId={ID} />
+        <p className="text-xs text-gray-500 mt-3">
+          Dates from the SBI advertisement and the official application page, both checked on {CHECKED}.
+        </p>
+      </section>
+
       <div className="max-w-3xl">
         {/* 5. How it works */}
         <section className="mt-10">
           <h2 className="text-2xl font-black text-gray-900 mb-3">How the countdown works</h2>
           <ul className="list-disc pl-5 space-y-2 text-gray-700">
-            <li>It counts to the end of {LAST} in Indian Standard Time (11:59 PM IST), because the notice gives the date but no time.</li>
+            <li>It counts to the end of {LAST} in Indian Standard Time (11:59 PM IST), because neither the notice nor the application page gives a time.</li>
             <li>Fee payment is part of the deadline: the notice says registration is complete only once the fee is paid.</li>
             <li>It runs in your browser and updates every 30 seconds, so the days left stay right between our checks.</li>
             <li>If SBI publishes an extension, the date here is changed with a link to the corrigendum, and the countdown and reminders follow it.</li>
           </ul>
+        </section>
+
+        {/* 5b. How to check the last date yourself */}
+        <section className="mt-10" aria-labelledby="howto-title">
+          <h2 id="howto-title" className="text-2xl font-black text-gray-900">
+            How to check the SBI Rajbhasha Adhikari last date yourself
+          </h2>
+          <p className="text-gray-600 mt-1">
+            Two official pages show the dates. Here is exactly where to look on each, as they appeared on {CHECKED}.
+          </p>
+
+          <div className="mt-5">
+            <h3 className="text-lg font-black text-gray-900">
+              Step 1: Find the advertisement on the SBI careers page
+            </h3>
+            <p className="text-gray-700 mt-1">
+              Open{' '}
+              <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+                sbi.bank.in/web/careers/current-openings
+              </a>{' '}
+              and find the card with advertisement number <strong>{R.advtNo}</strong>.
+            </p>
+            <figure className="mt-3">
+              <div className="overflow-x-auto rounded-xl border border-gray-200">
+                <a href="/images/how-to-check/sbi-careers-rajbhasha-last-date.jpg" target="_blank" rel="noopener noreferrer" className="block">
+                  <Image
+                    src="/images/how-to-check/sbi-careers-rajbhasha-last-date.jpg"
+                    width={1190}
+                    height={375}
+                    loading="lazy"
+                    alt="SBI careers page card for advertisement CRPD/SCO/2026-27/32 with the apply window 30.11.2026 to 20.12.2026, the advertisement number, the 'Last date to apply: 20-12-2026' box and the Apply Online link highlighted"
+                    className="w-full h-auto min-w-[760px] sm:min-w-0"
+                  />
+                </a>
+              </div>
+              <figcaption className="mt-1 text-xs text-gray-500">
+                <span className="sm:hidden">Swipe sideways to see the whole screenshot, or tap it to open full size. </span>
+                Highlighted fields on the SBI careers page, {CHECKED}.
+              </figcaption>
+            </figure>
+            <ol className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+              {[
+                ['1', 'Card title', 'Apply online from 30.11.2026 to 20.12.2026'],
+                ['2', 'Advertisement number', `${R.advtNo}. Match this, not just the title`],
+                ['3', 'Last date to apply', '20-12-2026, shown in the blue box'],
+                ['4', 'Apply online link', 'Opens the official application page (Step 2)'],
+              ].map(([n, t, d]) => (
+                <li key={n} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3">
+                  <span className="w-7 h-7 shrink-0 rounded-full bg-orange-600 text-white font-black flex items-center justify-center">
+                    {n}
+                  </span>
+                  <span>
+                    <span className="block font-bold text-gray-900">{t}</span>
+                    <span className="text-gray-600">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <strong>Watch out:</strong> the careers page lists more than one “Recruitment of Specialist Cadre Officer on
+              Regular Basis” card, and they have different last dates. One just below this card closes on 10-12-2026. Always
+              match the advertisement number {R.advtNo}; the card title does not say Rajbhasha Adhikari.
+            </p>
+          </div>
+
+          <div className="mt-8">
+            <h3 className="text-lg font-black text-gray-900">Step 2: Read the dates table on the application page</h3>
+            <p className="text-gray-700 mt-1">
+              The Apply Online link opens{' '}
+              <a href={R.applyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+                ibpsreg.ibps.in/sbirajmoct26
+              </a>
+              , the official form hosted by IBPS for SBI. Its “Important Events” table has every deadline.
+            </p>
+            <figure className="mt-3">
+              <div className="overflow-x-auto rounded-xl border border-gray-200 max-w-2xl">
+                <a href="/images/how-to-check/sbi-rajbhasha-application-dates.jpg" target="_blank" rel="noopener noreferrer" className="block">
+                  <Image
+                    src="/images/how-to-check/sbi-rajbhasha-application-dates.jpg"
+                    width={732}
+                    height={437}
+                    loading="lazy"
+                    alt="Official SBI Rajbhasha Adhikari application page with the title naming advertisement CRPD/SCO/2026-27/32 and the rows for closure of registration 20/12/2026, closure for editing 20/12/2026, last date for printing 04/01/2027 and online fee payment 30/11/2026 to 20/12/2026 highlighted"
+                    className="w-full h-auto min-w-[560px] sm:min-w-0"
+                  />
+                </a>
+              </div>
+              <figcaption className="mt-1 text-xs text-gray-500">
+                <span className="sm:hidden">Swipe sideways to see the whole screenshot, or tap it to open full size. </span>
+                Highlighted rows on the official application page, {CHECKED}.
+              </figcaption>
+            </figure>
+            <ol className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+              {[
+                ['1', 'Page title', 'Names Rajbhasha Adhikari (JMGS-I) and the advertisement number'],
+                ['2', 'Closure of registration', `${formatDate(R.end)}, the last date to apply`],
+                ['3', 'Closure for editing', `${formatDate(R.editEnd!)}, no changes after this`],
+                ['4', 'Last date for printing', `${formatDate(R.printEnd!)}, but print right after paying`],
+                ['5', 'Online fee payment', `${START} to ${formatDate(R.feeEnd!)}`],
+              ].map(([n, t, d]) => (
+                <li key={n} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3">
+                  <span className="w-7 h-7 shrink-0 rounded-full bg-orange-600 text-white font-black flex items-center justify-center">
+                    {n}
+                  </span>
+                  <span>
+                    <span className="block font-bold text-gray-900">{t}</span>
+                    <span className="text-gray-600">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 text-sm text-gray-600">
+              The site may look slightly different when you visit. If its dates ever differ from this page, the official page is
+              correct. Please{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">
+                tell us
+              </a>
+              .
+            </p>
+          </div>
         </section>
 
         {/* 6. Quick answers */}
@@ -211,33 +339,6 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
           </ul>
         </section>
 
-        {/* 8. Dates table */}
-        <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">SBI Rajbhasha Adhikari important dates 2026</h2>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left">
-                <tr>
-                  <th className="px-4 py-3 font-semibold text-gray-900">Event</th>
-                  <th className="px-4 py-3 font-semibold text-gray-900">Date</th>
-                </tr>
-              </thead>
-              <tbody className="text-gray-700">
-                {DATES.map((d) => (
-                  <tr key={d.label} className="border-t border-gray-100 align-top">
-                    <td className="px-4 py-3 font-semibold">{d.label}</td>
-                    <td className="px-4 py-3">{d.when}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-xs text-gray-500 mt-2">
-            Some websites list a print deadline of 4 January 2027. The official notice does not give one, so we don’t show it
-            as a deadline.
-          </p>
-        </section>
-
         {/* 9. FAQ */}
         <section className="mt-10">
           <h2 className="text-2xl font-black text-gray-900 mb-3">Frequently asked questions</h2>
@@ -278,8 +379,9 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
             <Link href={MAINTAINER_URL} className="text-blue-700 underline">
               {MAINTAINER}
             </Link>
-            . Dates come from the official SBI advertisement {R.advtNo}, dated {formatDate(R.noticeDate!)}, and the SBI careers
-            page, last checked on {CHECKED}.
+            . Dates come from the official SBI advertisement {R.advtNo}, dated {formatDate(R.noticeDate!)}, the SBI careers
+            page and the official application page it links to, last checked on {CHECKED}. Screenshots on this page were taken
+            on {CHECKED}.
           </p>
           <p className="font-bold text-gray-900 mt-4 mb-1">Sources</p>
           <ul className="list-disc pl-5 space-y-1">
@@ -291,6 +393,11 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
             <li>
               <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
                 SBI careers: current openings
+              </a>
+            </li>
+            <li>
+              <a href={R.applyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+                Official application page (IBPS-hosted, linked from SBI careers)
               </a>
             </li>
           </ul>
