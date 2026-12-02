@@ -91,7 +91,7 @@ export const RECRUITMENTS: Recruitment[] = [
     noticeUrl:
       'https://sbi.bank.in/documents/77530/57941334/30112026_Detail_+ADV_CRPD_SCO_2026_27_32.pdf/d805baf5-13d7-3374-429c-f72596f259b1?t=1796019459598',
     applyUrl: 'https://ibpsreg.ibps.in/sbirajmoct26/',
-    pageUrl: '/tools/sbi-rajbhasha-adhikari-last-date-2026/',
+    pageUrl: '/sbi-rajbhasha-adhikari-last-date-2026/',
     hindiName: 'राजभाषा अधिकारी',
     sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
     checkedOn: '2026-12-02',

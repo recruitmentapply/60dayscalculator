@@ -22,7 +22,7 @@ function generateSitemap() {
   const staticPages = [
     { url: `${siteUrl}/`, changefreq: 'daily', priority: '1.0' },
     { url: `${siteUrl}/about/`, changefreq: 'monthly', priority: '0.6' },
-    { url: `${siteUrl}/tools/sbi-rajbhasha-adhikari-last-date-2026/`, changefreq: 'daily', priority: '0.9' },
+    { url: `${siteUrl}/sbi-rajbhasha-adhikari-last-date-2026/`, changefreq: 'daily', priority: '0.9' },
     { url: `${siteUrl}/privacy-policy/`, changefreq: 'yearly', priority: '0.3' },
     { url: `${siteUrl}/terms/`, changefreq: 'yearly', priority: '0.3' },
   ];

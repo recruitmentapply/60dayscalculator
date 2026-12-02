@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
-import LastDateCountdown from '@/components/tools/LastDateCountdown';
-import KeyDatesTimeline from '@/components/tools/KeyDatesTimeline';
+import LastDateCountdown from '@/components/recruitment/LastDateCountdown';
+import KeyDatesTimeline from '@/components/recruitment/KeyDatesTimeline';
 import { siteConfig, MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL, REPORT_URL } from '@/lib/config';
 import { RECRUITMENTS, formatDate } from '@/lib/recruitments';
 
@@ -18,7 +18,7 @@ const CHECKED = formatDate(R.checkedOn);
 const DESCRIPTION = `SBI Rajbhasha Adhikari 2026 last date is ${LAST}. Live days-left countdown, fee payment deadline, extension status, reminders and what to do if you miss it.`;
 
 export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | ${siteConfig.name}` },
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${siteConfig.url}${PATH}` },
   openGraph: {
