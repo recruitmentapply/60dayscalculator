@@ -21,7 +21,7 @@ function generateSitemap() {
   // Static pages
   const staticPages = [
     { url: `${siteUrl}/`, changefreq: 'daily', priority: '1.0' },
-    { url: `${siteUrl}/search/`, changefreq: 'weekly', priority: '0.5' },
+    { url: `${siteUrl}/about/`, changefreq: 'monthly', priority: '0.6' },
     { url: `${siteUrl}/privacy-policy/`, changefreq: 'yearly', priority: '0.3' },
     { url: `${siteUrl}/terms/`, changefreq: 'yearly', priority: '0.3' },
   ];
