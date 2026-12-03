@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { RECRUITMENTS, daysBetween, formatDate, istToday } from '@/lib/recruitments';
+import { RECRUITMENTS, daysBetween, formatDate, formatTime, istToday } from '@/lib/recruitments';
 
 const subscribe = (onChange: () => void) => {
   const id = window.setInterval(onChange, 60_000);
@@ -40,7 +40,7 @@ export default function KeyDatesTimeline({ recruitmentId }: { recruitmentId: str
       label: 'Last date to apply (registration closes)',
       date: r.end,
       main: true,
-      note: r.endTime ? undefined : 'No closing time given. Finish well before the evening.',
+      note: r.endTime ? `Closes at ${formatTime(r.endTime)} IST, not midnight.` : 'No closing time given. Finish well before the evening.',
     },
     ...(r.feeEnd ? [{ key: 'fee', label: 'Last date to pay the fee', date: r.feeEnd, note: 'Registration counts only after the fee is paid.' }] : []),
     ...(r.editEnd ? [{ key: 'edit', label: 'Last date to edit application details', date: r.editEnd }] : []),

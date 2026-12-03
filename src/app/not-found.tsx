@@ -4,6 +4,7 @@ import Link from 'next/link';
 // sends visitors from an old address to the new one. Add an entry whenever a page URL changes.
 const MOVED: Record<string, string> = {
   '/tools/sbi-rajbhasha-adhikari-last-date-2026/': '/sbi-rajbhasha-adhikari-last-date-2026/',
+  '/search/': '/',
 };
 const REDIRECT_SCRIPT = `(function(){var m=${JSON.stringify(MOVED)};var p=location.pathname;if(p.slice(-1)!=='/')p+='/';if(m[p])location.replace(m[p]+location.search+location.hash);})();`;
 

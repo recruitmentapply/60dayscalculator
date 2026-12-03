@@ -4,25 +4,16 @@
   "private": true,
   "description": "Recruitment Last Date To Apply - Your Trusted News & Insights Hub",
   "scripts": {
-    "dev": "node scripts/generate-search-index.js && node scripts/generate-rss.js && next dev",
-    "prebuild": "node scripts/generate-search-index.js && node scripts/generate-rss.js && node scripts/generate-sitemap.js",
+    "dev": "next dev",
+    "prebuild": "node scripts/generate-sitemap.js",
     "build": "next build",
     "start": "npx serve out",
-    "lint": "eslint",
-    "create-article": "node scripts/create-article.js",
-    "batch-articles": "node scripts/create-article.js --batch 15",
-    "batch-20": "node scripts/create-article.js --batch 20"
+    "lint": "eslint"
   },
   "dependencies": {
-    "date-fns": "^4.1.0",
-    "feed": "^5.2.0",
-    "gray-matter": "^4.0.3",
     "next": "16.2.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "reading-time": "^1.5.0",
-    "remark": "^15.0.1",
-    "remark-html": "^16.0.1",
     "sharp": "^0.34.5"
   },
   "devDependencies": {

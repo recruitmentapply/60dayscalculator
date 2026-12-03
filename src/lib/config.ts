@@ -12,11 +12,6 @@ export const siteConfig: SiteConfig = {
   language: 'en-IN',
   logo: '/images/logos/logo.svg',
   favicon: '/favicon.ico',
-  social: {
-    twitter: 'https://twitter.com/recruitmentlastdatetoapply',
-    facebook: 'https://facebook.com/recruitmentlastdatetoapply',
-    instagram: 'https://instagram.com/recruitmentlastdatetoapply',
-  },
   publisher: {
     name: 'Recruitment Last Date To Apply',
     logo: '/images/logos/logo.svg',

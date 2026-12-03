@@ -2,8 +2,8 @@
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
-  PENDING_CHECKS,
   RECRUITMENTS,
+  SNAPSHOT_MS,
   SITE_CHECKED_AT,
   addDays,
   daysBetween,
@@ -17,8 +17,8 @@ import {
   type Status,
 } from '@/lib/recruitments';
 
-// Ticks every 30 seconds in the browser. The server render has no clock (null), so every name
-// and date is still in the HTML and only the live status waits for the browser.
+// Ticks every 30 seconds in the browser. The static HTML is rendered as of our last check of the
+// sources (SNAPSHOT_MS), so every section has real content before JavaScript runs.
 const subscribe = (onChange: () => void) => {
   const id = window.setInterval(onChange, 30_000);
   return () => window.clearInterval(id);
@@ -85,7 +85,7 @@ function Row({ r, now }: { r: Recruitment; now: number | null }) {
           </p>
         </div>
         <span className={`text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${chip ? chip.cls : 'bg-gray-100 text-gray-500'}`}>
-          {chip ? chip.label : 'Checking status'}
+          {chip?.label}
         </span>
       </div>
 
@@ -184,7 +184,8 @@ function Row({ r, now }: { r: Recruitment; now: number | null }) {
 }
 
 export default function HomeDeadlines() {
-  const now = useSyncExternalStore(subscribe, minuteNow, () => null);
+  const now: number = useSyncExternalStore(subscribe, minuteNow, () => SNAPSHOT_MS);
+  const isSnapshot = now === SNAPSHOT_MS;
   const [q, setQ] = useState('');
   const [orgType, setOrgType] = useState('');
   const [qual, setQual] = useState('');
@@ -198,7 +199,6 @@ export default function HomeDeadlines() {
 
   const groups = useMemo(() => {
     const sorted = [...RECRUITMENTS].sort(byDeadline);
-    if (now === null) return { live: sorted, opening: [], closed: [], today: 0, week: 0, open: sorted.length };
     const today = istToday(now);
     const live = sorted.filter((r) => ['open', 'closes-today'].includes(statusOf(r, now)));
     const opening = sorted.filter((r) => statusOf(r, now) === 'opening-soon');
@@ -222,7 +222,7 @@ export default function HomeDeadlines() {
       if (orgType && r.orgType !== orgType) return false;
       if (qual && !r.qualifications.includes(qual as Recruitment['qualifications'][number])) return false;
       if (place && r.location !== place) return false;
-      if (thisWeek && now !== null && daysBetween(istToday(now), r.end) > SOON_DAYS) return false;
+      if (thisWeek && daysBetween(istToday(now), r.end) > SOON_DAYS) return false;
       return true;
     });
   }, [groups.live, q, orgType, qual, place, thisWeek, now]);
@@ -235,11 +235,8 @@ export default function HomeDeadlines() {
     <>
       {/* 2. Summary line */}
       <p className="rounded-2xl bg-gray-900 text-white px-4 py-2.5 text-sm sm:text-base" aria-live="polite">
-        {now === null ? (
-          <>
-            <strong>{RECRUITMENTS.length} recruitments tracked</strong> · sources checked {checkedAt}
-          </>
-        ) : (
+        {isSnapshot && <span className="block text-xs text-gray-300">As of our last check:</span>}
+        {(
           <>
             <strong className="text-orange-300">{groups.today} closing today</strong> ·{' '}
             <strong>{groups.week} in the next 7 days</strong> · {groups.open} open now · sources checked {checkedAt}
@@ -261,7 +258,7 @@ export default function HomeDeadlines() {
             aria-label="Search recruitments"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search SBI, Exim, advt. no."
+            placeholder="Search SBI, UPSC, advt. no."
             className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-gray-300 px-3 text-base text-gray-900"
           />
           <button
@@ -280,7 +277,7 @@ export default function HomeDeadlines() {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="SBI, Exim, advt. no."
+              placeholder="SBI, UPSC, Exim, advt. no."
               className="mt-1 min-h-[44px] w-full rounded-xl border border-gray-300 px-3 text-base text-gray-900"
             />
           </label>
@@ -371,25 +368,9 @@ export default function HomeDeadlines() {
         </p>
       </section>
 
-      {PENDING_CHECKS.length > 0 && (
-        <section aria-labelledby="pending-title" className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <h2 id="pending-title" className="font-black text-amber-900">
-            Found on official sites, dates not yet confirmed
-          </h2>
-          <ul className="mt-2 space-y-2 text-sm text-amber-900">
-            {PENDING_CHECKS.map((p) => (
-              <li key={p.id}>
-                <strong>{p.title}</strong> ({p.organisation}). {p.note}{' '}
-                <a href={p.officialPage} target="_blank" rel="noopener noreferrer" className="underline font-semibold">
-                  Official page ↗
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
-      {/* 6. Extended or changed */}
+      {/* 6. Extended or changed (only when there is one) */}
+      {extended.length > 0 && (
       <section id="extended" aria-labelledby="extended-title" className="mt-10 scroll-mt-24">
         <h2 id="extended-title" className="text-xl font-black text-gray-900 mb-2">
           Extended or changed dates
@@ -406,12 +387,12 @@ export default function HomeDeadlines() {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-sm text-gray-600">No extensions or date changes recorded as of {checkedAt}.</p>
-        )}
+        ) : null}
       </section>
+      )}
 
-      {/* 7. Opening soon */}
+      {/* 7. Opening soon (only when there is one) */}
+      {groups.opening.length > 0 && (
       <section id="opening-soon" aria-labelledby="opening-title" className="mt-8 scroll-mt-24">
         <h2 id="opening-title" className="text-xl font-black text-gray-900 mb-2">
           Opening soon
@@ -422,16 +403,12 @@ export default function HomeDeadlines() {
               <Row key={r.id} r={r} now={now} />
             ))}
           </ol>
-        ) : (
-          <p className="text-sm text-gray-600">
-            {now === null
-              ? 'Checking…'
-              : 'No recruitment with a confirmed future start date right now. We never show a date before the official notice is out.'}
-          </p>
-        )}
+        ) : null}
       </section>
+      )}
 
-      {/* 8. Recently closed */}
+      {/* 8. Recently closed (only when there is one) */}
+      {groups.closed.length > 0 && (
       <section id="recently-closed" aria-labelledby="closed-title" className="mt-8 scroll-mt-24">
         <h2 id="closed-title" className="text-xl font-black text-gray-900 mb-2">
           Recently closed
@@ -443,19 +420,16 @@ export default function HomeDeadlines() {
                 <strong className="text-gray-900">
                   {r.orgShort} {r.post}
                 </strong>{' '}
-                closed on {formatDate(r.end)}. {r.nextStep ? `Next: ${r.nextStep}` : 'No next step announced in the notice.'}{' '}
+                closed on {formatDate(r.end)}. {r.nextStep ? `Next: ${r.nextStep}` : 'Watch the official careers page for call letters.'}{' '}
                 <a href={r.noticeUrl} target="_blank" rel="noopener noreferrer" className="underline">
                   Notice ↗
                 </a>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-sm text-gray-600">
-            {now === null ? 'Checking…' : `Nothing we track closed in the last ${RECENT_DAYS} days.`}
-          </p>
-        )}
+        ) : null}
       </section>
+      )}
     </>
   );
 }
