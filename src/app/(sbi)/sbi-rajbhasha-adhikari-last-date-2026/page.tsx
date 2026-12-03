@@ -4,8 +4,11 @@ import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import LastDateCountdown from '@/components/recruitment/LastDateCountdown';
 import KeyDatesTimeline from '@/components/recruitment/KeyDatesTimeline';
+import AtAGlance from '@/components/recruitment/AtAGlance';
+import AgeOnCutoff from '@/components/recruitment/AgeOnCutoff';
 import { siteConfig, MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL, REPORT_URL } from '@/lib/config';
-import { RECRUITMENTS, formatDate } from '@/lib/recruitments';
+import { RECRUITMENTS, SITE_CHECKED_AT, daysBetween, formatDate, formatTime } from '@/lib/recruitments';
+import { SBI_SCO_DEADLINES, SBI_SCO_CHECKED_ON, SBI_CAREERS } from '@/lib/sbi-extensions';
 
 const ID = 'sbi-rajbhasha-adhikari-2026';
 const R = RECRUITMENTS.find((x) => x.id === ID)!;
@@ -15,7 +18,48 @@ const TITLE = 'SBI Rajbhasha Adhikari Last Date 2026: Days Left to Apply';
 const LAST = formatDate(R.end);
 const START = formatDate(R.start);
 const CHECKED = formatDate(R.checkedOn);
-const DESCRIPTION = `SBI Rajbhasha Adhikari 2026 last date is ${LAST}. Live days-left countdown, fee payment deadline, extension status, reminders and what to do if you miss it.`;
+const DESCRIPTION = `SBI Rajbhasha Adhikari 2026 last date is ${LAST}. Live days-left countdown, fee and print deadlines, age check as on 31 Oct 2026, SBI's extension record and reminders.`;
+const HINDI_NOTICE =
+  'https://sbi.bank.in/documents/77530/57941334/01122026_SBI+-+CRPD-SCO-2026-27_32+-+Hindi.pdf/e230c462-5474-b42d-c889-24925a105b9c?t=1796104744849';
+const CUTOFF = '2026-10-31';
+
+// Every value below is from the English advertisement; page numbers are as printed at the foot of each page.
+const GLANCE = [
+  { label: 'Posts', value: '21 (UR 10, OBC 5, SC 3, EWS 2, ST 1), including 1 for PwBD (visually impaired)', ref: 'p. 3' },
+  { label: 'Grade', value: 'JMGS-I, regular. Basic pay ₹48,480 rising to ₹85,920, plus allowances', ref: 'p. 5' },
+  { label: 'Age', value: '23 to 32 years as on 31 Oct 2026, with relaxation for OBC, SC/ST and PwBD', ref: 'pp. 1, 3' },
+  {
+    label: 'Qualification',
+    value: 'Master’s degree with Hindi and English: in Hindi or English with the other as a subject, or another subject with one as medium and the other as a subject',
+    ref: 'pp. 1, 4',
+  },
+  {
+    label: 'Experience',
+    value: 'At least 1 year of full-time English–Hindi translation work after the qualification, in government, a PSU or the banking, financial services and insurance sector',
+    ref: 'pp. 1, 4',
+  },
+  { label: 'Fee', value: '₹750 for General, EWS and OBC. No fee for SC, ST and PwBD. Not refundable', ref: 'p. 8' },
+  { label: 'Selection', value: 'Online written test (tentatively January 2027), then interview, weighted 70:30', ref: 'pp. 5–7' },
+  { label: 'Posting', value: 'Anywhere in India', ref: 'p. 3' },
+];
+
+const AGE_POSTS = [
+  {
+    name: 'Rajbhasha Adhikari',
+    min: 23,
+    max: { UR: 32, EWS: 32, OBC: 35, SC: 37, ST: 37, 'PwBD-UR': 42, 'PwBD-OBC': 45, 'PwBD-SC/ST': 47 },
+  },
+];
+
+// Mistakes the advertisement itself warns about, with the page they come from.
+const MISTAKES = [
+  { t: 'Saving the form and not paying', d: 'Registration is complete only when the fee is paid by the last date. A saved form is not an application.', ref: 'p. 1' },
+  { t: 'Using up the edits', d: 'A saved form can be reopened and edited only three times. After you pay, no change is allowed.', ref: 'p. 8' },
+  { t: 'Applying twice', d: 'If you register more than once, only the last completed application is kept and the fee for the others is lost.', ref: 'p. 2' },
+  { t: 'A vague experience certificate', d: 'The experience must be English–Hindi translation in a full-time post. Your certificate should say that work specifically.', ref: 'p. 4' },
+  { t: 'Photo and signature that fail the size rules', d: 'The notice gives exact pixel and file-size limits. Scan to those sizes before you start, so the form does not reject them on the last day.', ref: 'pp. 9–10' },
+  { t: 'Choosing the wrong category', d: 'OBC candidates in the creamy layer must apply as UR. Category cannot be changed later.', ref: 'pp. 3, 8' },
+];
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -31,59 +75,55 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 };
 
-const QUICK = [
-  { q: 'SBI Rajbhasha Adhikari apply last date', a: LAST },
-  { q: 'SBI Rajbhasha Adhikari fee payment last date', a: `${formatDate(R.feeEnd!)} (same day)` },
-  { q: 'SBI Rajbhasha Adhikari form start date', a: START },
-  { q: 'SBI Rajbhasha Adhikari closing time', a: 'Not given in the notice' },
-  { q: 'SBI Rajbhasha Adhikari last date extended or not', a: `Not extended as of ${CHECKED}` },
-  { q: 'SBI Rajbhasha Adhikari print application last date', a: formatDate(R.printEnd!) },
-  { q: 'Last date to edit application details', a: `${formatDate(R.editEnd!)} (same day)` },
-  { q: 'SBI Rajbhasha Adhikari exam date', a: 'January 2027 (tentative)' },
-];
-
 const FAQS = [
   {
     q: 'What is the SBI Rajbhasha Adhikari last date to apply in 2026?',
-    a: `${LAST}. The SBI Rajbhasha Adhikari form start date was ${START}, and online registration and fee payment both run until ${LAST} under advertisement ${R.advtNo}.`,
+    a: `${LAST}. The form opened on ${START}, and online registration and fee payment both run until ${LAST} under advertisement ${R.advtNo}.`,
   },
   {
     q: 'What is the SBI Rajbhasha Adhikari fee payment last date?',
     a: `${formatDate(R.feeEnd!)}, the same day as the application. The notice gives one window for registration and fee payment, and says registration is complete only once the fee is paid. Paying is part of applying, not a later step.`,
   },
   {
-    q: 'What is the SBI Rajbhasha Adhikari closing time on 20 December?',
+    q: 'What time does the form close on 20 December?',
     a: 'The notice does not give a closing time. This page counts to 11:59 PM IST on 20 December, but do not plan on the last evening. Apply a few days early so a failed payment or a slow site does not cost you the post.',
   },
   {
     q: 'Will the SBI Rajbhasha Adhikari last date be extended?',
-    a: `No extension has been announced as of ${CHECKED}; the SBI careers page lists no corrigendum for this advertisement. Nobody can know in advance whether one will come, so plan for ${LAST}. If SBI publishes an extension, this page and its countdown switch to the new date.`,
+    a: `No extension has been announced as of ${CHECKED}; the SBI careers page lists no corrigendum for this advertisement. SBI did extend 7 of the 9 specialist officer advertisements of 2026-27 that have closed so far, by 7 to 14 days, but 2 were not extended and nothing guarantees one. Plan for ${LAST}. If SBI publishes an extension, this page and its countdown switch to the new date.`,
   },
   {
-    q: 'Can I edit the SBI Rajbhasha Adhikari form after the last date?',
+    q: 'Can I edit the form after the last date?',
     a: `No. The official application page gives ${formatDate(R.editEnd!)} as the last date for editing application details, the same day registration closes. A saved but unsubmitted form can be reopened with your registration number and password, and the notice allows this only three times. Check every field before you submit and pay.`,
   },
   {
-    q: 'What is the SBI Rajbhasha Adhikari print application last date?',
+    q: 'What is the last date to print the application?',
     a: `${formatDate(R.printEnd!)}, as listed on the official application page (“Last date for printing your application”). The advertisement PDF itself does not mention it. Print your application form and e-receipt as soon as the payment goes through, rather than waiting for this date.`,
   },
   {
-    q: 'Do I need an SBI branch to pay the Rajbhasha Adhikari fee?',
+    q: 'Do I need to visit an SBI branch to pay the fee?',
     a: 'No. The application and fee payment are both online, through the link on the SBI careers page. You do not need to visit a branch.',
   },
   {
-    q: 'What is the SBI Rajbhasha Adhikari exam date after the last date?',
+    q: 'When is the exam?',
     a: 'The notice says the online written test is tentatively in January 2027, with no exact date yet. SBI uploads the call letters on its careers page.',
   },
   {
-    q: 'Where is the SBI Rajbhasha Adhikari apply link and notification PDF?',
-    a: `Both are on the SBI careers page under “Recruitment of Specialist Cadre Officer on Regular Basis” (${R.advtNo}). That entry does not use the words Rajbhasha Adhikari in its title, so look for the advertisement number. The apply-online link opens the official IBPS-hosted registration form.`,
+    q: 'Where are the apply link and the notification PDF?',
+    a: `Both are on the SBI careers page under “Recruitment of Specialist Cadre Officer on Regular Basis” (${R.advtNo}). That entry does not use the words Rajbhasha Adhikari in its title, so look for the advertisement number. The advertisement is there in English and in Hindi. The apply-online link opens the official IBPS-hosted registration form.`,
+  },
+  {
+    q: 'Am I eligible by age?',
+    a: 'You must be 23 to 32 years old on 31 October 2026, so born between 1 November 1993 and 31 October 2003 for General and EWS candidates. OBC (non-creamy layer) get 3 more years, SC/ST 5 and PwBD 10 to 15, and the relaxations cannot be combined. Use the age check on this page for your exact age on the cut-off date.',
   },
 ];
 
 
 export default function SbiRajbhashaAdhikariLastDatePage() {
-  const others = RECRUITMENTS.filter((x) => x.id !== ID).sort((a, b) => a.end.localeCompare(b.end));
+  const checkedDay = SITE_CHECKED_AT.slice(0, 10);
+  const others = RECRUITMENTS.filter((x) => x.id !== ID && x.end >= checkedDay).sort((a, b) => a.end.localeCompare(b.end));
+  const extendedAds = SBI_SCO_DEADLINES.filter((x) => x.final !== x.printed);
+  const addedDays = extendedAds.map((x) => daysBetween(x.printed, x.final));
   const updates = [...R.changes, { date: R.checkedOn, text: 'Page published on this site.' }];
 
   const toolSchema = {
@@ -107,6 +147,9 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       'Google Calendar reminders: 3 days before, last day, or your chosen day',
       'Share the last date by link',
       'Highlighted screenshots of where the dates appear on the official pages',
+      'Age check as on the 31 Oct 2026 cut-off date, by category',
+      'Key facts from the advertisement with page numbers',
+      'Record of SBI specialist officer last-date extensions in 2026-27',
       'Direct links to the official notification PDF and application form',
       'Works on mobile, no sign-up',
     ],
@@ -169,10 +212,46 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       {/* 3 + 4. Tool and result */}
       <LastDateCountdown recruitmentId={ID} label={NAME} />
 
+      {/* 4a. Key facts from the advertisement, and the age check */}
+      <section id="at-a-glance" className="mt-10 max-w-3xl scroll-mt-6" aria-labelledby="glance-title">
+        <h2 id="glance-title" className="text-2xl font-black text-gray-900">
+          Rajbhasha Adhikari 2026 at a glance
+        </h2>
+        <p className="text-gray-600 mt-1 mb-4">
+          Check these before you pay. Each fact has the page of the advertisement it is printed on.
+        </p>
+        <AtAGlance
+          rows={GLANCE}
+          source={
+            <>
+              From the{' '}
+              <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                English advertisement
+              </a>{' '}
+              (also in{' '}
+              <a href={HINDI_NOTICE} target="_blank" rel="noopener noreferrer" className="underline">
+                Hindi
+              </a>
+              ), read on {CHECKED}. Page numbers are as printed at the foot of each page.
+            </>
+          }
+        />
+        <h3 id="age-check" className="text-lg font-black text-gray-900 mt-6 mb-2 scroll-mt-6">
+          Check your age as on 31 October 2026
+        </h3>
+        <AgeOnCutoff
+          cutoff={CUTOFF}
+          posts={AGE_POSTS}
+          categories={['UR', 'EWS', 'OBC', 'SC', 'ST', 'PwBD-UR', 'PwBD-OBC', 'PwBD-SC/ST']}
+          pageRef="advertisement, page 3"
+          note="The notice says relaxations cannot be combined."
+        />
+      </section>
+
       {/* 4b. Every date and the days remaining */}
       <section id="key-dates" className="mt-10 max-w-3xl scroll-mt-6" aria-labelledby="dates-title">
         <h2 id="dates-title" className="text-2xl font-black text-gray-900">
-          SBI Rajbhasha Adhikari important dates 2026
+          Important dates and days left
         </h2>
         <p className="text-gray-600 mt-1 mb-4">Every deadline in one place, with the days remaining for each, counted in IST.</p>
         <KeyDatesTimeline recruitmentId={ID} />
@@ -185,7 +264,7 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
         {/* 5a. Who should use this countdown */}
         <section className="mt-10" aria-labelledby="who-title">
           <h2 id="who-title" className="text-2xl font-black text-gray-900">
-            Who should use this SBI Rajbhasha Adhikari countdown?
+            Who should use this countdown?
           </h2>
           <p className="text-gray-600 mt-1">
             Anyone applying under advertisement {R.advtNo} who needs to finish on time. Find your situation below.
@@ -236,11 +315,15 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
             <p className="font-bold text-gray-900">This countdown will not help if</p>
             <ul className="mt-1 list-disc pl-5 space-y-1">
               <li>
-                you want to know whether you are eligible. Read the eligibility rules in the{' '}
+                you need a final word on eligibility. The{' '}
+                <a href="#at-a-glance" className="text-blue-700 underline">
+                  summary and age check
+                </a>{' '}
+                below help, but the{' '}
                 <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
                   official advertisement
                 </a>{' '}
-                first.
+                decides.
               </li>
               <li>
                 {LAST} has already passed. See{' '}
@@ -255,13 +338,89 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
 
         {/* 5. How the countdown is calculated */}
         <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">How the SBI Rajbhasha Adhikari days-left countdown is calculated</h2>
+          <h2 className="text-2xl font-black text-gray-900 mb-3">How the days-left countdown is calculated</h2>
           <ul className="list-disc pl-5 space-y-2 text-gray-700">
             <li>It counts to the end of {LAST} in Indian Standard Time (11:59 PM IST), because neither the notice nor the application page gives a time.</li>
             <li>Fee payment is part of the deadline: the notice says registration is complete only once the fee is paid.</li>
             <li>It runs in your browser and updates every 30 seconds, so the days left stay right between our checks.</li>
             <li>If SBI publishes an extension, the date here is changed with a link to the corrigendum, and the countdown and reminders follow it.</li>
           </ul>
+        </section>
+
+        {/* 5a. Extension record (original data) */}
+        <section id="extension-record" className="mt-10 scroll-mt-6" aria-labelledby="ext-title">
+          <h2 id="ext-title" className="text-2xl font-black text-gray-900">
+            Will the last date be extended? SBI’s record this year
+          </h2>
+          <p className="text-gray-700 mt-2">
+            We compared the last date printed in each SBI specialist officer advertisement of 2026-27 with the final last
+            date on the SBI careers page. Of the {SBI_SCO_DEADLINES.length} that have closed,{' '}
+            <strong>
+              {extendedAds.length} were extended, by {Math.min(...addedDays)} to {Math.max(...addedDays)} days
+            </strong>
+            , and {SBI_SCO_DEADLINES.length - extendedAds.length} closed on the printed date.
+          </p>
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <table className="w-full text-sm min-w-[560px]">
+              <thead className="bg-gray-50 text-left text-gray-600">
+                <tr>
+                  <th className="p-3 font-semibold">Advertisement</th>
+                  <th className="p-3 font-semibold">Printed last date</th>
+                  <th className="p-3 font-semibold">Final last date</th>
+                  <th className="p-3 font-semibold">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SBI_SCO_DEADLINES.map((x) => {
+                  const added = daysBetween(x.printed, x.final);
+                  return (
+                    <tr key={x.advt} className="border-t border-gray-100 align-top">
+                      <td className="p-3">
+                        <span className="font-semibold text-gray-900">{x.advt.replace('CRPD/SCO/', '')}</span>
+                        <span className="block text-xs text-gray-500">{x.post}</span>
+                      </td>
+                      <td className="p-3 text-gray-700 whitespace-nowrap">{formatDate(x.printed)}</td>
+                      <td className="p-3 font-semibold text-gray-900 whitespace-nowrap">{formatDate(x.final)}</td>
+                      <td className="p-3 text-gray-700">
+                        {added > 0 ? (
+                          <>
+                            <span className="font-semibold text-orange-700">+{added} days</span>
+                            <span className="block text-xs text-gray-500">{x.how}</span>
+                          </>
+                        ) : (
+                          'Not extended'
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                <tr className="border-t border-gray-100 align-top bg-orange-50">
+                  <td className="p-3">
+                    <span className="font-semibold text-gray-900">2026-27/32</span>
+                    <span className="block text-xs text-gray-500">Rajbhasha Adhikari (this page)</span>
+                  </td>
+                  <td className="p-3 text-gray-700 whitespace-nowrap">{LAST}</td>
+                  <td className="p-3 text-gray-700" colSpan={2}>
+                    Still open. No extension as of {CHECKED}.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm text-gray-700 mt-3">
+            <strong>What this means for you:</strong> extensions are common, but not certain. For regular posts like this
+            one the record is even: two were extended and two closed on the printed date. Treat {LAST} as final. An extension, if it
+            comes, is a safety net, not a plan.
+          </p>
+          <p className="text-xs text-gray-500 mt-2">
+            Printed dates from each advertisement PDF; final dates from the extension notices and the one corrigendum on the{' '}
+            <a href={SBI_CAREERS} target="_blank" rel="noopener noreferrer" className="underline">
+              SBI careers page
+            </a>
+            , read on {formatDate(SBI_SCO_CHECKED_ON)}. Advertisements still open on that day are left out. The other
+            2026-27 specialist officer advertisements on the page show no application dates any more, so they are not
+            counted.
+          </p>
         </section>
 
         {/* 5b. How to check the last date yourself */}
@@ -322,8 +481,12 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
             </ol>
             <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <strong>Watch out:</strong> the careers page lists more than one “Recruitment of Specialist Cadre Officer on
-              Regular Basis” card, and they have different last dates. One just below this card closes on 10-12-2026. Always
-              match the advertisement number {R.advtNo}; the card title does not say Rajbhasha Adhikari.
+              Regular Basis” card, and they have different last dates. One just below this card, for{' '}
+              <Link href="/#closing-soon" className="underline font-semibold">
+                Data Scientist posts (CRPD/SCO/2026-27/31)
+              </Link>
+              , closes on 10-12-2026. Always match the advertisement number {R.advtNo}; the card title does not say
+              Rajbhasha Adhikari.
             </p>
           </div>
 
@@ -384,23 +547,35 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
           </div>
         </section>
 
-        {/* 6. Quick answers */}
-        <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">SBI Rajbhasha Adhikari last date: quick answers</h2>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {QUICK.map((x) => (
-              <div key={x.q} className="rounded-xl border border-gray-200 bg-white p-4">
-                <dt className="text-sm text-gray-500">{x.q}</dt>
-                <dd className="text-base font-bold text-gray-900 mt-0.5">{x.a}</dd>
-              </div>
+        {/* 6. Mistakes the notice warns about */}
+        <section className="mt-10" aria-labelledby="mistakes-title">
+          <h2 id="mistakes-title" className="text-2xl font-black text-gray-900">
+            Six mistakes the advertisement warns about
+          </h2>
+          <p className="text-gray-600 mt-1">
+            Each one can cost you the application even if you apply before {LAST}. Page numbers are from the English
+            advertisement.
+          </p>
+          <ol className="mt-4 space-y-2">
+            {MISTAKES.map((m, i) => (
+              <li key={m.t} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-4">
+                <span className="w-7 h-7 shrink-0 rounded-full bg-gray-900 text-white font-black flex items-center justify-center text-sm">
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block font-bold text-gray-900">{m.t}</span>
+                  <span className="text-gray-700">{m.d}</span>{' '}
+                  <span className="text-xs text-gray-500 whitespace-nowrap">({m.ref})</span>
+                </span>
+              </li>
             ))}
-          </dl>
+          </ol>
         </section>
 
         {/* 7. Missed it or stuck */}
         <section className="mt-10">
           <h2 id="missed" className="text-2xl font-black text-gray-900 mb-3 scroll-mt-6">
-            What if I miss the SBI Rajbhasha Adhikari last date?
+            What if I miss the last date?
           </h2>
           <ul className="space-y-3 text-gray-700">
             <li className="rounded-xl border border-gray-200 bg-white p-4">
@@ -440,20 +615,31 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
         </section>
 
         {/* 10. Related */}
-        <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">Other last dates closing soon</h2>
+        <section className="mt-10" aria-labelledby="related-title">
+          <h2 id="related-title" className="text-2xl font-black text-gray-900 mb-1">
+            Other last dates closing soon
+          </h2>
+          <p className="text-sm text-gray-600 mb-3">Checked against the official notice on {formatDate(checkedDay)}.</p>
           <ul className="space-y-2">
             {others.map((o) => (
-              <li key={o.id} className="text-gray-700">
-                <a href={o.pageUrl ?? o.noticeUrl} className="text-blue-700 underline font-semibold" {...(o.pageUrl ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+              <li key={o.id} className="rounded-xl border border-gray-200 bg-white p-3 text-gray-700">
+                <a
+                  href={o.pageUrl ?? o.noticeUrl}
+                  className="text-blue-700 underline font-semibold"
+                  {...(o.pageUrl ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                >
                   {o.orgShort} {o.post}
-                </a>{' '}
-                · last date {formatDate(o.end)}
+                  {o.pageUrl ? '' : ' (notice ↗)'}
+                </a>
+                <span className="block text-sm">
+                  Last date {formatDate(o.end)}
+                  {o.endTime ? `, ${formatTime(o.endTime)} IST` : ''}
+                </span>
               </li>
             ))}
-            <li>
+            <li className="p-3">
               <Link href="/" className="text-blue-700 underline font-semibold">
-                All government job last dates
+                All government job last dates, nearest first
               </Link>
             </li>
           </ul>
@@ -474,7 +660,11 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>
               <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                SBI detailed advertisement {R.advtNo} (PDF)
+                SBI detailed advertisement {R.advtNo} (PDF, English)
+              </a>{' '}
+              ·{' '}
+              <a href={HINDI_NOTICE} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+                Hindi
               </a>
             </li>
             <li>

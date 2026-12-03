@@ -31,7 +31,7 @@ const FAQS = [
   },
   {
     q: 'What if the official website is slow or down on the last day?',
-    a: 'Sites often slow down near a deadline, so apply a few days early. A deadline moves only if the organisation publishes a corrigendum. When that happens we show it under “Extended or changed dates”, with the corrigendum link.',
+    a: 'Sites often slow down near a deadline, so apply a few days early. A deadline moves only if the organisation publishes an extension or corrigendum. When that happens we show it under “Extended or changed dates”, with the source. Extensions do happen, but they are never certain: of the nine SBI specialist officer advertisements of 2026-27 that have closed so far, seven had their last date extended and two did not (see the SBI record on the Rajbhasha Adhikari page).',
   },
   {
     q: 'Why is the recruitment I am looking for not listed?',
@@ -65,7 +65,7 @@ export default function HomePage() {
         '@type': 'ListItem',
         position: i + 1,
         name: `${r.orgShort} ${r.post}: last date ${formatDate(r.end)}`,
-        url: r.noticeUrl,
+        url: r.pageUrl ? `${siteConfig.url}${r.pageUrl}` : r.noticeUrl,
       })),
   };
 

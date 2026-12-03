@@ -1,22 +1,17 @@
 #!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports -- plain Node script run before the build */
 // ============================================
-// Generate Sitemap XML as static file
-// Run before build: node scripts/generate-sitemap.js
+// Generate public/sitemap.xml before the build.
+// Add every new page to PAGES, with the files that make up its content.
 // ============================================
 
 const fs = require('fs');
 const path = require('path');
-const matter = require('gray-matter');
 const { execFileSync } = require('child_process');
 
-const articlesDir = path.join(__dirname, '..', 'content', 'articles');
-const outputPath = path.join(__dirname, '..', 'public', 'sitemap.xml');
-
-const siteUrl = 'https://recruitmentlastdatetoapply.github.io';
-
-const authors = ['supraja'];
-
 const repoRoot = path.join(__dirname, '..');
+const outputPath = path.join(repoRoot, 'public', 'sitemap.xml');
+const siteUrl = 'https://recruitmentlastdatetoapply.github.io';
 
 /**
  * Date of the latest commit that touched any of the given files (ISO 8601 with offset),
@@ -38,80 +33,55 @@ function lastChanged(files, fallback) {
 
 // Files whose changes mean the page's content changed. Layout, header and footer are left out on purpose.
 const DATA = 'src/lib/recruitments.ts';
-const PAGE_SOURCES = {
-  '/': ['src/app/page.tsx', 'src/components/home/HomeDeadlines.tsx', DATA],
-  '/about/': ['src/app/about/page.tsx'],
-  '/sbi-rajbhasha-adhikari-last-date-2026/': [
-    'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/page.tsx',
-    'src/components/recruitment/LastDateCountdown.tsx',
-    'src/components/recruitment/KeyDatesTimeline.tsx',
-    'public/images/how-to-check',
-    DATA,
-  ],
-  '/privacy-policy/': ['src/app/privacy-policy/page.tsx'],
-  '/terms/': ['src/app/terms/page.tsx'],
-  '/author/supraja/': ['src/app/author/[slug]/page.tsx', DATA],
-};
+const TOOLS = [
+  'src/components/recruitment/LastDateCountdown.tsx',
+  'src/components/recruitment/KeyDatesTimeline.tsx',
+  'src/components/recruitment/AgeOnCutoff.tsx',
+  'src/components/recruitment/AtAGlance.tsx',
+];
+
+const PAGES = [
+  { path: '/', sources: ['src/app/page.tsx', 'src/components/home/HomeDeadlines.tsx', DATA], changefreq: 'daily', priority: '1.0' },
+  {
+    path: '/sbi-rajbhasha-adhikari-last-date-2026/',
+    sources: [
+      'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/page.tsx',
+      'src/lib/sbi-extensions.ts',
+      'public/images/how-to-check',
+      ...TOOLS,
+      DATA,
+    ],
+    changefreq: 'daily',
+    priority: '0.9',
+  },
+  {
+    path: '/exim-bank-mt-manager-last-date-2026/',
+    sources: ['src/app/(exim)/exim-bank-mt-manager-last-date-2026/page.tsx', ...TOOLS, DATA],
+    changefreq: 'daily',
+    priority: '0.9',
+  },
+  { path: '/about/', sources: ['src/app/about/page.tsx'], changefreq: 'monthly', priority: '0.6' },
+  { path: '/author/supraja/', sources: ['src/app/author/[slug]/page.tsx', 'src/lib/config.ts', DATA], changefreq: 'weekly', priority: '0.6' },
+  { path: '/privacy-policy/', sources: ['src/app/privacy-policy/page.tsx'], changefreq: 'yearly', priority: '0.3' },
+  { path: '/terms/', sources: ['src/app/terms/page.tsx'], changefreq: 'yearly', priority: '0.3' },
+];
 
 function generateSitemap() {
   const now = new Date().toISOString();
-
-  // Static pages
-  const lastmodFor = (p) => (PAGE_SOURCES[p] ? lastChanged(PAGE_SOURCES[p], now) : now);
-  const staticPages = [
-    { url: `${siteUrl}/`, lastmod: lastmodFor('/'), changefreq: 'daily', priority: '1.0' },
-    { url: `${siteUrl}/about/`, lastmod: lastmodFor('/about/'), changefreq: 'monthly', priority: '0.6' },
-    {
-      url: `${siteUrl}/sbi-rajbhasha-adhikari-last-date-2026/`,
-      lastmod: lastmodFor('/sbi-rajbhasha-adhikari-last-date-2026/'),
-      changefreq: 'daily',
-      priority: '0.9',
-    },
-    { url: `${siteUrl}/privacy-policy/`, lastmod: lastmodFor('/privacy-policy/'), changefreq: 'yearly', priority: '0.3' },
-    { url: `${siteUrl}/terms/`, lastmod: lastmodFor('/terms/'), changefreq: 'yearly', priority: '0.3' },
-  ];
-
-
-  // Author pages
-  const authorPages = authors.map(author => ({
-    url: `${siteUrl}/author/${author}/`,
-    lastmod: lastmodFor(`/author/${author}/`),
-    changefreq: 'weekly',
-    priority: '0.7',
-  }));
-
-  // Article pages
-  const articlePages = [];
-  if (fs.existsSync(articlesDir)) {
-    const files = fs.readdirSync(articlesDir).filter(f => f.endsWith('.md'));
-    for (const file of files) {
-      const content = fs.readFileSync(path.join(articlesDir, file), 'utf8');
-      const { data } = matter(content);
-      if (data.published === false) continue;
-
-      articlePages.push({
-        url: `${siteUrl}/article/${file.replace(/\.md$/, '')}/`,
-        lastmod: data.modified || data.date || now,
-        changefreq: 'weekly',
-        priority: '0.9',
-      });
-    }
-  }
-
-  const allPages = [...staticPages, ...authorPages, ...articlePages];
-
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allPages.map(page => `  <url>
-    <loc>${page.url}</loc>
-    <lastmod>${page.lastmod || now}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>
-  </url>`).join('\n')}
-</urlset>`;
-
+${PAGES.map(
+  (p) => `  <url>
+    <loc>${siteUrl}${p.path}</loc>
+    <lastmod>${lastChanged(p.sources, now)}</lastmod>
+    <changefreq>${p.changefreq}</changefreq>
+    <priority>${p.priority}</priority>
+  </url>`,
+).join('\n')}
+</urlset>
+`;
   fs.writeFileSync(outputPath, xml);
-  console.log(`✅ Sitemap generated: ${allPages.length} URLs → public/sitemap.xml`);
+  console.log(`Sitemap generated: ${PAGES.length} URLs -> public/sitemap.xml`);
 }
 
 generateSitemap();

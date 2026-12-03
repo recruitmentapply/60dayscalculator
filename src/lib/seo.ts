@@ -2,49 +2,9 @@
 // SEO Utilities - Structured Data & Meta Tags
 // ============================================
 
-import { Article, BreadcrumbItem } from './types';
+import { BreadcrumbItem } from './types';
+import { CONTACT_EMAIL } from './config';
 import { siteConfig } from './config';
-
-// Generate Article JSON-LD (Schema.org)
-export function generateArticleSchema(article: Article) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'NewsArticle',
-    headline: article.title,
-    description: article.metaDescription || article.excerpt,
-    image: article.featuredImage.startsWith('http')
-      ? article.featuredImage
-      : `${siteConfig.url}${article.featuredImage}`,
-    datePublished: article.date,
-    dateModified: article.modified || article.date,
-    author: {
-      '@type': 'Person',
-      name: article.author.name,
-      url: `${siteConfig.url}/author/${article.author.slug}`,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: siteConfig.publisher.name,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${siteConfig.url}${siteConfig.publisher.logo}`,
-      },
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${siteConfig.url}/article/${article.slug}`,
-    },
-    wordCount: article.wordCount,
-    articleSection: article.category,
-    keywords: article.tags.join(', '),
-    ...(article.factChecked && {
-      reviewedBy: {
-        '@type': 'Person',
-        name: article.factCheckedBy || 'Editorial Team',
-      },
-    }),
-  };
-}
 
 // Generate WebSite JSON-LD
 export function generateWebsiteSchema() {
@@ -74,7 +34,7 @@ export function generateOrganizationSchema() {
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.publisher.logo}`,
     description: siteConfig.description,
-    contactPoint: { '@type': 'ContactPoint', contactType: 'corrections', email: 'suprajaprakash16@gmail.com' },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'corrections', email: CONTACT_EMAIL },
   };
 }
 
@@ -123,18 +83,3 @@ export function generateBreadcrumbSchema(items: BreadcrumbItem[]) {
   };
 }
 
-// Generate FAQ JSON-LD
-export function generateFAQSchema(faqs: { question: string; answer: string }[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(faq => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
-    })),
-  };
-}

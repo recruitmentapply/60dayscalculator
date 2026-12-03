@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   RECRUITMENTS,
@@ -11,10 +12,12 @@ import {
   istToday,
   reminderLink,
   statusOf,
+  SITE_CHECKED_AT,
+  SNAPSHOT_MS,
 } from '@/lib/recruitments';
 
-// Ticks every 30 seconds in the browser. The server render has no clock (null),
-// so the last date is still in the HTML and only the live parts wait for the browser.
+// Ticks every 30 seconds in the browser. The static HTML is rendered as of our last check
+// (SNAPSHOT_MS), so it never shows a blank tool; the browser then switches to the live clock.
 const subscribe = (onChange: () => void) => {
   const id = window.setInterval(onChange, 30_000);
   return () => window.clearInterval(id);
@@ -29,7 +32,8 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
   const windowDays = daysBetween(r.start, r.end) + 1;
   const closing = r.endTime ? `${formatTime(r.endTime)} IST` : '11:59 PM IST';
 
-  const now = useSyncExternalStore(subscribe, minuteNow, () => null);
+  const now: number | null = useSyncExternalStore(subscribe, minuteNow, () => SNAPSHOT_MS);
+  const isSnapshot = now === SNAPSHOT_MS;
   const [plan, setPlan] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -103,7 +107,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
   } as const;
 
   async function share() {
-    const text = `${label} last date to apply: ${formatDate(r.end)}. Registration and fee payment close together.`;
+    const text = `${label} last date to apply: ${formatDate(r.end)}${r.endTime ? `, ${formatTime(r.endTime)} IST` : ''}.`;
     const url = window.location.href;
     try {
       if (navigator.share) {
@@ -124,7 +128,11 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
         <h2 id="ldc-title" className="text-base font-bold text-gray-900 scroll-mt-6">
           {label} countdown: how many days left to apply
         </h2>
-        <p className="text-xs text-gray-500">{live ? `Today is ${formatDate(live.today)} (IST)` : 'Live in your browser'}</p>
+        <p className="text-xs text-gray-500">
+          {live && !isSnapshot
+            ? `Today is ${formatDate(live.today)} (IST)`
+            : `As of our last check, ${formatDate(SITE_CHECKED_AT)}, ${formatTime(SITE_CHECKED_AT.slice(11))} IST`}
+        </p>
         <p className="text-xl font-black text-gray-900 mt-2" aria-live="polite">
           {live ? live.headline : `The last date is ${formatDate(r.end)}.`}
         </p>
@@ -167,7 +175,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
               rel="noopener noreferrer"
               className="inline-flex items-center min-h-[44px] px-4 rounded-xl bg-orange-600 text-white font-bold"
             >
-              {label} apply online ↗
+              Apply online ↗
             </a>
           )}
           <a
@@ -188,6 +196,35 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
         </div>
       </div>
 
+      {live?.tone === 'closed' ? (
+        <div className="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 h-fit">
+          <h2 id="plan-title" className="text-lg font-black text-gray-900 scroll-mt-6">
+            Applications are closed. What happens next
+          </h2>
+          <ul className="mt-2 space-y-2 text-sm text-gray-700 list-disc pl-5">
+            {r.printEnd && r.printEnd >= live.today && (
+              <li>
+                You can still print your submitted application until <strong>{formatDate(r.printEnd)}</strong>.
+              </li>
+            )}
+            <li>{r.nextStep ?? 'The notice does not give the next step yet.'}</li>
+            <li>
+              Call letters, results and any notice come on the{' '}
+              <a href={r.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+                official careers page
+              </a>
+              . This page will add them with the date we checked.
+            </li>
+            <li>
+              Missed it? There is no late route unless an extension is published.{' '}
+              <Link href="/" className="text-blue-700 underline">
+                See last dates that are still open
+              </Link>
+              .
+            </li>
+          </ul>
+        </div>
+      ) : (
       <div className="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-5 h-fit">
         <h2 id="plan-title" className="text-lg font-black text-gray-900 scroll-mt-6">
           Apply before the last date
@@ -206,6 +243,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
           onChange={(e) => setPlan(e.target.value)}
           className="w-full min-h-[48px] px-3 rounded-xl border border-gray-300 bg-white text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-400"
         />
+        {/^\d{4}-\d{2}-\d{2}$/.test(plan) && <p className="text-xs text-gray-500 mt-1">You picked {formatDate(plan)}</p>}
         {planResult && (
           <p
             role="status"
@@ -231,7 +269,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
           </a>
         )}
 
-        <h3 className="text-sm font-bold text-gray-900 mt-5 mb-2">{label} last date reminder</h3>
+        <h3 className="text-sm font-bold text-gray-900 mt-5 mb-2">Last date reminder</h3>
         {reminders.length > 0 ? (
           <ul className="space-y-2">
             {reminders.map((x) => (
@@ -252,6 +290,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
         )}
         <p className="text-xs text-gray-500 mt-3">Reminders open your own Google Calendar. Nothing is sent to us.</p>
       </div>
+      )}
     </section>
   );
 }

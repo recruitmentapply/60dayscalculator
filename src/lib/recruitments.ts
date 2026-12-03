@@ -67,7 +67,7 @@ export interface PendingCheck {
 }
 
 /** When the sources behind this page were last checked (IST). */
-export const SITE_CHECKED_AT = '2026-12-02T09:00';
+export const SITE_CHECKED_AT = '2026-12-03T08:15';
 
 export const RECRUITMENTS: Recruitment[] = [
   {
@@ -94,7 +94,7 @@ export const RECRUITMENTS: Recruitment[] = [
     pageUrl: '/sbi-rajbhasha-adhikari-last-date-2026/',
     hindiName: 'राजभाषा अधिकारी',
     sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
-    checkedOn: '2026-12-02',
+    checkedOn: '2026-12-03',
     notes: [
       'Registration, fee payment and editing of application details all close on the same day.',
       'The official application page lists 4 Jan 2027 as the last date for printing your application.',
@@ -106,6 +106,10 @@ export const RECRUITMENTS: Recruitment[] = [
       {
         date: '2026-12-02',
         text: 'Correction, 6 PM IST: added the print deadline (4 Jan 2027) and editing closure (20 Dec 2026) from the official application page. Earlier this page said no print deadline was given.',
+      },
+      {
+        date: '2026-12-03',
+        text: 'Re-checked the SBI careers page and the official application page at 8:15 AM IST: dates unchanged, no corrigendum. Added the eligibility summary from the advertisement.',
       },
     ],
   },
@@ -123,32 +127,162 @@ export const RECRUITMENTS: Recruitment[] = [
     end: '2026-12-11',
     endTime: null,
     feeEnd: '2026-12-11',
+    editEnd: '2026-12-11',
     printEnd: '2026-12-26',
     nextStep: 'Written examination, tentatively December 2026 (as per the notice).',
     noticeUrl:
       'https://www.eximbankindia.in/sites/default/files/2026-11/MT%20%20M%20Recruitment%20Advertisement%2012-11-2026.pdf',
     applyUrl: 'https://ibpsreg.ibps.in/iebmtmnov26/',
+    pageUrl: '/exim-bank-mt-manager-last-date-2026/',
     sourcePage: 'https://www.eximbankindia.in/careers',
-    checkedOn: '2026-12-02',
+    checkedOn: '2026-12-03',
     notes: [
       'Last day for applying and paying the exam fee is the same day.',
       'The official application page lists 26 Dec 2026 as the last date for printing your application.',
-      'An addendum to the advertisement is on the Exim Bank careers page. Read it before applying.',
+      'An addendum dated 20 Nov 2026 changes the Management Trainee (Banking Operations) posts. Read it with the advertisement.',
     ],
-    changes: [{ date: '2026-12-02', text: 'Added from the official advertisement and application page.' }],
+    changes: [
+      { date: '2026-12-02', text: 'Added from the official advertisement and application page.' },
+      {
+        date: '2026-12-03',
+        text: 'Re-checked the Exim Bank careers page and the official application page at 8:15 AM IST: dates unchanged. Only the 20 Nov 2026 addendum is listed; it does not change any date.',
+      },
+    ],
+  },
+  {
+    id: 'sbi-sco-data-scientist-2026',
+    organisation: 'State Bank of India',
+    orgShort: 'SBI',
+    orgType: 'Bank',
+    post: 'Data Scientist posts (Chief Manager, Manager, Deputy Manager)',
+    advtNo: 'CRPD/SCO/2026-27/31',
+    vacancies: 20,
+    qualifications: ['Engineering', 'Postgraduate'],
+    location: 'All India',
+    start: '2026-11-20',
+    end: '2026-12-10',
+    endTime: null,
+    feeEnd: '2026-12-10',
+    noticeUrl:
+      'https://sbi.bank.in/documents/77530/57941334/20112026_Final_ADV_CRPD_SCO_2026-27_31.pdf/30ed8874-9669-c1eb-17bd-e8e4dfe534bb?t=1795161793708',
+    applyUrl: 'https://ibpsreg.ibps.in/sbifteoct26/',
+    sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
+    checkedOn: '2026-12-03',
+    notes: [
+      'Registration and fee payment close together.',
+      'On the SBI careers page this card has the same title as the Rajbhasha Adhikari card. Match the advertisement number.',
+    ],
+    changes: [{ date: '2026-12-03', text: 'Added from the official advertisement and the SBI careers page.' }],
+  },
+  {
+    id: 'upsc-advt-13-2026',
+    organisation: 'Union Public Service Commission',
+    orgShort: 'UPSC',
+    orgType: 'Central government',
+    post: 'Dental Surgeon, Ayurveda & Homeopathic Physician, Scientist B',
+    advtNo: '13/2026',
+    vacancies: 13,
+    qualifications: ['Professional', 'Postgraduate'],
+    location: 'All India',
+    start: '2026-11-14',
+    end: '2026-12-04',
+    endTime: '18:00',
+    noticeUrl: 'https://www.upsc.gov.in/uploads/2026/11/AdvtNo-13-2026-Engl-131126_0.pdf',
+    applyUrl: 'https://upsconline.nic.in/',
+    sourcePage: 'https://www.upsc.gov.in/advertisements/',
+    checkedOn: '2026-12-03',
+    notes: [
+      'The advertisement gives a closing time: 6 PM (1800 hrs) on the last date, not midnight.',
+      'Eligibility is decided as on the closing date.',
+      'Posts: 5 Dental Surgeon (Health Ministry), 2 Ayurveda Physician and 1 Homeopathic Physician (NDMC), 5 Scientist B (Botanical Survey of India).',
+    ],
+    changes: [
+      { date: '2026-12-02', text: 'Found on the UPSC advertisements page; dates not shown until the PDF was read.' },
+      { date: '2026-12-03', text: 'Dates added from the advertisement PDF.' },
+    ],
+  },
+  {
+    id: 'upsc-advt-14-2026',
+    organisation: 'Union Public Service Commission',
+    orgShort: 'UPSC',
+    orgType: 'Central government',
+    post: 'Specialist Grade-III (Microbiology) and Grade-II (Radio-diagnosis)',
+    advtNo: '14/2026',
+    vacancies: 8,
+    qualifications: ['Professional', 'Postgraduate'],
+    location: 'All India',
+    start: '2026-11-28',
+    end: '2026-12-18',
+    endTime: '18:00',
+    noticeUrl: 'https://www.upsc.gov.in/uploads/2026/11/AdvtNo-14-2026-Engl-271126.pdf',
+    applyUrl: 'https://upsconline.nic.in/',
+    sourcePage: 'https://www.upsc.gov.in/advertisements/',
+    checkedOn: '2026-12-03',
+    notes: [
+      'The advertisement gives a closing time: 6 PM (1800 hrs) on the last date, not midnight.',
+      'Eligibility is decided as on the closing date.',
+      'Posts: 6 Specialist Grade-III (Microbiology or Bacteriology, Health Ministry), 2 Specialist Grade-II Radio-diagnosis (NDMC).',
+    ],
+    changes: [
+      { date: '2026-12-02', text: 'Found on the UPSC advertisements page; dates not shown until the PDF was read.' },
+      { date: '2026-12-03', text: 'Dates added from the advertisement PDF.' },
+    ],
+  },
+  {
+    id: 'sbi-sco-security-2026',
+    organisation: 'State Bank of India',
+    orgShort: 'SBI',
+    orgType: 'Bank',
+    post: 'Manager (Security) / Deputy Manager (Security)',
+    advtNo: 'CRPD/SCO/2026-27/28',
+    vacancies: 60,
+    qualifications: ['Graduate'],
+    location: 'All India',
+    start: '2026-11-04',
+    end: '2026-12-02',
+    endTime: null,
+    extendedFrom: '2026-11-25',
+    noticeUrl:
+      'https://sbi.bank.in/documents/77530/57941334/03112026_1_ADV_Security+Officer.pdf/69e017fe-5e1c-6312-c285-8855f9882102?t=1793713497818',
+    sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
+    checkedOn: '2026-12-03',
+    notes: ['The advertisement gave 25 Nov 2026; the SBI careers page shows registration extended till 02.12.2026.'],
+    changes: [
+      {
+        date: '2026-12-03',
+        text: 'Added after closing, for the record: the SBI careers page shows “Online Registration Extended till 02.12.2026”.',
+      },
+    ],
+  },
+  {
+    id: 'sbi-sco-fire-engineer-2026',
+    organisation: 'State Bank of India',
+    orgShort: 'SBI',
+    orgType: 'Bank',
+    post: 'Assistant Manager – Engineer (Fire)',
+    advtNo: 'CRPD/SCO/2026-27/29',
+    vacancies: 17,
+    qualifications: ['Engineering'],
+    location: 'All India',
+    start: '2026-11-04',
+    end: '2026-12-02',
+    endTime: null,
+    extendedFrom: '2026-11-25',
+    noticeUrl:
+      'https://sbi.bank.in/documents/77530/57941334/04112026_FINAL+DRAFT+ADVERTISEMENT+CRPD-SCO_29_ENGINEER.pdf/4d1be5a0-727d-61b5-1ea4-85570f437345?t=1793788834905',
+    sourcePage: 'https://sbi.bank.in/web/careers/current-openings',
+    checkedOn: '2026-12-03',
+    notes: ['The advertisement gave 25 Nov 2026; the SBI careers page shows registration extended till 02.12.2026.'],
+    changes: [
+      {
+        date: '2026-12-03',
+        text: 'Added after closing, for the record: the SBI careers page shows “Online Registration Extended till 02.12.2026”.',
+      },
+    ],
   },
 ];
 
-export const PENDING_CHECKS: PendingCheck[] = [
-  {
-    id: 'upsc-advt-13-14-2026',
-    organisation: 'Union Public Service Commission',
-    title: 'UPSC Advertisement No. 13/2026 and No. 14/2026',
-    officialPage: 'https://www.upsc.gov.in/advertisements/',
-    foundOn: '2026-12-02',
-    note: 'Both are listed on UPSC’s advertisements page. We could not open the advertisement PDFs to confirm the closing dates, so no date is shown here. Check the PDFs on the UPSC page.',
-  },
-];
+export const PENDING_CHECKS: PendingCheck[] = [];
 
 // ---------------------------------------------
 // Date helpers (IST)
@@ -194,6 +328,19 @@ export function statusOf(r: Recruitment, nowMs: number): Status {
   if (today === r.end) return 'closes-today';
   return 'open';
 }
+
+/** Epoch ms of a 'YYYY-MM-DDTHH:mm' time in IST. */
+export function istMs(isoLocal: string): number {
+  const [d, t = '00:00'] = isoLocal.split('T');
+  const [h, m] = t.split(':').map(Number);
+  return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), h, m) - IST_OFFSET_MS;
+}
+
+/**
+ * The moment the static HTML describes: our last check of the sources. Pages render statuses
+ * as of this time, then the browser switches to the live clock.
+ */
+export const SNAPSHOT_MS = istMs(SITE_CHECKED_AT);
 
 export function addDays(iso: string, days: number): string {
   const d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + days));
