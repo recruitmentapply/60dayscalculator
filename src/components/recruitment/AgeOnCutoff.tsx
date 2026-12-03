@@ -96,7 +96,7 @@ export default function AgeOnCutoff({
   const bornTo = shiftYears(cutoff, -post.min);
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5">
+    <div data-shared="tool" className="rounded-2xl border border-gray-200 bg-white p-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="block">
           <span className="text-sm font-bold text-gray-900">Date of birth</span>

@@ -24,7 +24,7 @@ export default function AtAGlance({ rows, source }: { rows: GlanceRow[]; source:
           ))}
         </tbody>
       </table>
-      <p className="px-3 py-2 bg-gray-50 text-xs text-gray-500">{source}</p>
+      <p data-shared="source" className="px-3 py-2 bg-gray-50 text-xs text-gray-500">{source}</p>
     </div>
   );
 }

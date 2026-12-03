@@ -3,7 +3,7 @@ import { REPORT_URL } from '@/lib/config';
 
 const NAV = [
   { href: '/#closing-soon', label: 'Last dates' },
-  { href: '/#how-we-check', label: 'How we check' },
+  { href: '/how-we-check-dates/', label: 'How we check' },
   { href: '/about/', label: 'About' },
 ];
 

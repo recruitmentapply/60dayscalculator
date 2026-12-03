@@ -38,6 +38,8 @@ const TOOLS = [
   'src/components/recruitment/KeyDatesTimeline.tsx',
   'src/components/recruitment/AgeOnCutoff.tsx',
   'src/components/recruitment/AtAGlance.tsx',
+  'src/components/recruitment/RelatedLastDates.tsx',
+  'src/components/recruitment/PageTrail.tsx',
 ];
 
 const PAGES = [
@@ -60,6 +62,7 @@ const PAGES = [
     changefreq: 'daily',
     priority: '0.9',
   },
+  { path: '/how-we-check-dates/', sources: ['src/app/how-we-check-dates/page.tsx'], changefreq: 'monthly', priority: '0.6' },
   { path: '/about/', sources: ['src/app/about/page.tsx'], changefreq: 'monthly', priority: '0.6' },
   { path: '/author/supraja/', sources: ['src/app/author/[slug]/page.tsx', 'src/lib/config.ts', DATA], changefreq: 'weekly', priority: '0.6' },
   { path: '/privacy-policy/', sources: ['src/app/privacy-policy/page.tsx'], changefreq: 'yearly', priority: '0.3' },
