@@ -149,7 +149,11 @@ export const RECRUITMENTS: Recruitment[] = [
       { date: '2026-12-02', text: 'Added from the official advertisement and application page.' },
       {
         date: '2026-12-03',
-        text: 'Re-checked the Exim Bank careers page and the official application page at 8:15 AM IST: dates unchanged. Only the 20 Nov 2026 addendum is listed; it does not change any date.',
+        text: 'Morning check, 8:15 AM IST, of the Exim careers list and the IBPS form: no date moved. The 20 Nov 2026 addendum is still the only notice for this drive and leaves every date as printed.',
+      },
+      {
+        date: '2026-12-03',
+        text: 'Re-checked both pages again at 9:40 PM IST: the IBPS table still shows 11/12/2026 for registration and editing and 26/12/2026 for printing; no new notice under this advertisement on the careers page.',
       },
     ],
   },
