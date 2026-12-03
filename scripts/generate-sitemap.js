@@ -40,6 +40,8 @@ const TOOLS = [
   'src/components/recruitment/AtAGlance.tsx',
   'src/components/recruitment/RelatedLastDates.tsx',
   'src/components/recruitment/PageTrail.tsx',
+  'src/components/recruitment/ApplicationWindowBar.tsx',
+  'src/components/recruitment/PriorityTracker.tsx',
 ];
 
 const PAGES = [
@@ -48,7 +50,7 @@ const PAGES = [
     path: '/sbi-rajbhasha-adhikari-last-date-2026/',
     sources: [
       'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/page.tsx',
-      'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/decision.tsx',
+      'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/content.tsx',
       'src/lib/sbi-extensions.ts',
       'public/images/how-to-check',
       ...TOOLS,
