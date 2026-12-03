@@ -61,7 +61,7 @@ const PAGES = [
   },
   {
     path: '/exim-bank-mt-manager-last-date-2026/',
-    sources: ['src/app/(exim)/exim-bank-mt-manager-last-date-2026/page.tsx', ...TOOLS, DATA],
+    sources: ['src/app/(exim)/exim-bank-mt-manager-last-date-2026/page.tsx', 'src/app/(exim)/exim-bank-mt-manager-last-date-2026/content.tsx', ...TOOLS, DATA],
     changefreq: 'daily',
     priority: '0.9',
   },
