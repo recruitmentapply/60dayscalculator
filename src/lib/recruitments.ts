@@ -111,6 +111,10 @@ export const RECRUITMENTS: Recruitment[] = [
         date: '2026-12-03',
         text: 'Re-checked the SBI careers page and the official application page at 8:15 AM IST: dates unchanged, no corrigendum. Added the eligibility summary from the advertisement.',
       },
+      {
+        date: '2026-12-03',
+        text: 'Re-checked again at 10:40 AM IST: dates unchanged, no corrigendum. Read the How to Apply, FAQ and Points to be Noted documents on the application page.',
+      },
     ],
   },
   {

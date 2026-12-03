@@ -48,6 +48,7 @@ const PAGES = [
     path: '/sbi-rajbhasha-adhikari-last-date-2026/',
     sources: [
       'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/page.tsx',
+      'src/app/(sbi)/sbi-rajbhasha-adhikari-last-date-2026/decision.tsx',
       'src/lib/sbi-extensions.ts',
       'public/images/how-to-check',
       ...TOOLS,
