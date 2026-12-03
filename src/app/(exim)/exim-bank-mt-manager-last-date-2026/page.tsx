@@ -72,6 +72,30 @@ const AGE_BANDS = [
   { ages: `${MGR.max.UR + 1} and above`, open: 'Neither post' },
 ];
 
+// Short answers shown under the last-date box; the box itself already covers closing time, printing and extensions.
+const QUICK = [
+  {
+    q: 'When is the written test?',
+    a: 'Tentatively December 2026. The exact date comes with the call letter.',
+    href: '#known',
+  },
+  {
+    q: `Age limit on ${formatDate(AGE_CUTOFF)}?`,
+    a: `Management Trainee ${MT.min}–${MT.max.UR}, Manager ${MGR.min}–${MGR.max.UR} (General), with relaxations by category.`,
+    href: '#choose-post',
+  },
+  {
+    q: 'How much is the fee?',
+    a: '₹600 for General and OBC; ₹100 for SC, ST, PwBD, EWS and women. Not refunded.',
+    href: '#counted',
+  },
+  {
+    q: 'Does 11/12/2026 mean 12 November?',
+    a: 'No. Every Exim and IBPS date is day first: it is 11 December.',
+    href: '#official-dates',
+  },
+];
+
 const H2 = 'text-2xl font-black text-gray-900';
 
 export const metadata: Metadata = {
@@ -164,6 +188,20 @@ export default function EximBankLastDatePage() {
           </li>
         </ul>
       </div>
+
+      <dl className="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm" aria-label="Quick answers">
+        {QUICK.map((x) => (
+          <div key={x.q} className="rounded-xl border border-gray-200 bg-white p-3">
+            <dt className="font-semibold text-gray-600">{x.q}</dt>
+            <dd className="text-gray-900 mt-0.5">
+              {x.a}{' '}
+              <a href={x.href} className="text-blue-700 underline whitespace-nowrap">
+                details
+              </a>
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       <LastDateCountdown recruitmentId={ID} label="Exim Bank MT and Manager" />
 
@@ -588,6 +626,7 @@ export default function EximBankLastDatePage() {
               date: '2026-12-03',
               text: 'Rebuilt around what must be complete by 11 December. Pay, bond, exam-city and qualification summaries removed to keep the page on the deadline; age check kept for choosing a post.',
             },
+            { date: '2026-12-03', text: 'Added four quick answers under the last-date box: test month, age limits, fee and how to read 11/12/2026.' },
           ]}
         />
       </div>
