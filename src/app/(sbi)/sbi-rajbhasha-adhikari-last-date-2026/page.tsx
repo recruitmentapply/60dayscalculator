@@ -14,6 +14,7 @@ import PageTrail from '@/components/recruitment/PageTrail';
 import { siteConfig, MAINTAINER, MAINTAINER_URL } from '@/lib/config';
 import { RECRUITMENTS, daysBetween, formatDate } from '@/lib/recruitments';
 import { SBI_SCO_DEADLINES, SBI_SCO_CHECKED_ON, SBI_CAREERS } from '@/lib/sbi-extensions';
+import { CompletionFlow, ReadyCheck, RiskMap, Mismatch, ProofKit, STALE_SIGNS } from './decision';
 
 const ID = 'sbi-rajbhasha-adhikari-2026';
 const R = RECRUITMENTS.find((x) => x.id === ID)!;
@@ -23,7 +24,7 @@ const LAST = formatDate(R.end);
 const START = formatDate(R.start);
 const CHECKED = formatDate(R.checkedOn);
 const PRINT = formatDate(R.printEnd!);
-const DESCRIPTION = `SBI Rajbhasha Adhikari 2026 last date is ${LAST}; print by ${PRINT}. Countdown, age check on 31 Oct 2026, SBI's 2026-27 extension record and the Hindi typing rule in the test.`;
+const DESCRIPTION = `SBI Rajbhasha Adhikari 2026 last date is ${LAST}. What SBI counts as a completed application, a 72-hour risk map, what to do when payment and confirmation disagree, proof to keep, and SBI's extension record.`;
 const HINDI_NOTICE =
   'https://sbi.bank.in/documents/77530/57941334/01122026_SBI+-+CRPD-SCO-2026-27_32+-+Hindi.pdf/e230c462-5474-b42d-c889-24925a105b9c?t=1796104744849';
 
@@ -81,29 +82,20 @@ const DIFFERENT = [
     d: 'Preferred, not required: having studied an Eighth Schedule language other than Hindi at 10th level.',
     ref: 'p. 4',
   },
-  {
-    t: 'The print deadline is only on the IBPS form',
-    d: `The PDF never mentions printing. The application page lists ${PRINT}. A saved form can be reopened only three times, and nothing changes after payment.`,
-    ref: 'application page; p. 8',
-  },
 ];
 
 const FAQS = [
   {
     q: 'What is the SBI Rajbhasha Adhikari last date to apply in 2026?',
-    a: `${LAST}, for registration and fee payment together (opened ${START}). Neither the PDF nor the form gives a closing hour, so finish before the evening.`,
+    a: `${LAST}, for registration and fee payment together (opened ${START}). Neither the PDF nor the form gives a closing hour.`,
   },
   {
-    q: 'Is the SBI Rajbhasha Adhikari fee payment last date the same day?',
-    a: 'Yes. SBI treats you as registered only once the ₹750 is paid, so an unpaid saved form is not an application.',
+    q: 'Does paying the fee before 20 December guarantee my registration?',
+    a: 'Only a successful payment that shows on your e-receipt counts. A debit from your account without an e-receipt is not proof; check Re-Print before doing anything else.',
   },
   {
     q: 'Will the SBI Rajbhasha Adhikari last date be extended?',
     a: `Not as of ${CHECKED}. Seven of SBI's nine closed specialist officer ads this year did move, but only two of the four regular posts. The table on this page has each one.`,
-  },
-  {
-    q: 'I paid. What is left before 4 January?',
-    a: 'Download the application form and e-receipt from the IBPS page. Keep the registration number for the call letter, which the notice says comes by email and SMS and on the SBI site.',
   },
   {
     q: 'Which keyboard do I need for the Hindi descriptive answers?',
@@ -151,6 +143,8 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       'SBI 2026-27 specialist officer extension record, printed vs final last date',
       'Annotated screenshots of the SBI careers card and the IBPS dates table',
       'Google Calendar reminders',
+      'Stages SBI recognises, from saved form to paid registration, with the rule for each',
+      'Risk map for the last 72 hours and seven payment or confirmation mismatch cases',
     ],
     screenshot: `${siteConfig.url}/images/how-to-check/sbi-rajbhasha-application-dates.jpg`,
     author: { '@type': 'Person', name: MAINTAINER, url: `${siteConfig.url}${MAINTAINER_URL}` },
@@ -210,9 +204,34 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
       <LastDateCountdown recruitmentId={ID} label="SBI Rajbhasha Adhikari" />
 
       <div className="max-w-3xl">
+        <nav aria-label="On this page" className="mt-8 rounded-2xl border border-gray-200 bg-white p-4 text-sm">
+          <p className="font-bold text-gray-900 mb-2">Before you apply, decide with the rules</p>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 list-decimal pl-5">
+            {[
+              ['completed', 'When SBI counts you as applied'],
+              ['ready', 'What must be ready before you open the form'],
+              ['risk-map', 'Risk map for 17–20 December'],
+              ['mismatch', 'If payment and confirmation disagree'],
+              ['proof', 'Records to keep'],
+              ['extension-record', 'Will the date move?'],
+            ].map(([id, t]) => (
+              <li key={id}>
+                <a href={`#${id}`} className="text-blue-700 underline">
+                  {t}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <CompletionFlow />
+        <ReadyCheck />
+        <RiskMap />
+        <Mismatch />
+        <ProofKit />
         <section id="different" className="mt-10 scroll-mt-6" aria-labelledby="different-title">
           <h2 id="different-title" className="text-2xl font-black text-gray-900">
-            Six things this notice does differently
+            Five things this notice does differently
           </h2>
           <p className="text-gray-600 mt-1">
             Read from the 13-page English advertisement and the SBI careers page. Page numbers are printed at the foot of each
@@ -395,6 +414,13 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
               same day · 4: printing until 04/01/2027 · 5: fee payment window.
             </figcaption>
           </figure>
+        
+          <h3 className="text-lg font-black text-gray-900 mt-6">Five signs a deadline you read elsewhere is out of date</h3>
+          <ul className="mt-2 space-y-2 text-gray-700 list-disc pl-5">
+            {STALE_SIGNS.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
         </section>
 
         <section className="mt-10" aria-labelledby="faq-title">
@@ -420,9 +446,16 @@ export default function SbiRajbhashaAdhikariLastDatePage() {
             { label: `SBI advertisement ${R.advtNo}, English (PDF)`, href: R.noticeUrl },
             { label: `SBI advertisement ${R.advtNo}, Hindi (PDF)`, href: HINDI_NOTICE },
             { label: 'SBI careers: current openings', href: R.sourcePage },
-            { label: 'Official application page (IBPS-hosted)', href: R.applyUrl! },
+            { label: 'Official application page (IBPS-hosted), with its How to Apply, FAQ and Points to be Noted documents', href: R.applyUrl! },
           ]}
-          updates={[...R.changes, { date: '2026-12-03', text: 'Rewritten around what is particular to this notice: typing rule, scoring, certificate wording, print date.' }]}
+          updates={[
+            ...R.changes,
+            { date: '2026-12-03', text: 'Rewritten around what is particular to this notice: typing rule, scoring, certificate wording, print date.' },
+            {
+              date: '2026-12-03',
+              text: 'Added decision guidance from the application page’s How to Apply, FAQ and Points to be Noted documents: completion stages, uploads, risk map, mismatch cases, records to keep.',
+            },
+          ]}
         />
       </div>
     </article>
