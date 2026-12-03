@@ -123,7 +123,7 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
   }
 
   return (
-    <section aria-labelledby="ldc-title" className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+    <section data-shared="tool" aria-labelledby="ldc-title" className="grid grid-cols-1 lg:grid-cols-5 gap-5">
       <div className={`lg:col-span-3 rounded-2xl border-2 p-5 ${live ? toneBox[live.tone] : 'border-orange-300 bg-orange-50'}`}>
         <h2 id="ldc-title" className="text-base font-bold text-gray-900 scroll-mt-6">
           {label} countdown: how many days left to apply
@@ -151,7 +151,10 @@ export default function LastDateCountdown({ recruitmentId, label }: { recruitmen
         </div>
         <p className="text-xs text-gray-600 mt-2">
           Counting to the end of {formatDate(r.end)} ({closing}).{' '}
-          {r.endTime ? '' : 'The notice gives no closing time, so treat the evening of the last day as risky.'}
+          {r.endTime ? '' : 'The notice gives no closing time, so treat the evening of the last day as risky.'}{' '}
+          <Link href="/how-we-check-dates/#countdown" className="underline">
+            How the countdown works
+          </Link>
         </p>
 
         <div className="mt-4">

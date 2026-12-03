@@ -42,19 +42,15 @@ export default function AboutPage() {
       <h2 id="how-we-check" className="text-xl font-black text-gray-900 mt-8">
         How we check dates
       </h2>
-      <ul className="mt-2 list-disc pl-5 space-y-2">
-        <li>
-          Dates come only from the recruiting organisation’s own notice, corrigendum, careers page, or the official
-          application form linked from it. Other websites only tell us where to look.
-        </li>
-        <li>
-          Each listing records the advertisement number, the notice link, the page where it was checked and the date of
-          that check.
-        </li>
-        <li>When a notice does not state something, such as a closing time or print deadline, we say so instead of guessing.</li>
-        <li>Statuses such as “Closes today” are calculated from the dates in Indian Standard Time, in your browser.</li>
-        <li>A changed date is shown only with the official corrigendum, and each change is recorded in the listing.</li>
-      </ul>
+      <p className="mt-2">
+        In short: dates come only from the recruiting organisation’s own sources, each listing records where and when it
+        was checked, and gaps in a notice are stated rather than guessed. The full method, including how the countdown and
+        age check work, is on{' '}
+        <Link href="/how-we-check-dates/" className="text-blue-700 underline">
+          How we check dates
+        </Link>
+        .
+      </p>
       <p className="mt-3 text-sm text-gray-500">Sources last checked: {formatDate(SITE_CHECKED_AT)}.</p>
 
       <h2 className="text-xl font-black text-gray-900 mt-8">Corrections and contact</h2>

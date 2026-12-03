@@ -8,7 +8,9 @@
     "prebuild": "node scripts/generate-sitemap.js",
     "build": "next build",
     "start": "npx serve out",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postbuild": "node scripts/check-unique-pages.mjs",
+    "check:unique": "node scripts/check-unique-pages.mjs"
   },
   "dependencies": {
     "next": "16.2.3",
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
+    "node-html-parser": "^9.0.10",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

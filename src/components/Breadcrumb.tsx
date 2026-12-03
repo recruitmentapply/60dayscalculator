@@ -15,7 +15,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <nav aria-label="Breadcrumb" className="py-3">
+      <nav data-shared="nav" aria-label="Breadcrumb" className="py-3">
         <ol className="flex items-center gap-1.5 text-xs text-gray-500 flex-wrap">
           {items.map((item, index) => (
             <li key={item.url} className="flex items-center gap-1.5">

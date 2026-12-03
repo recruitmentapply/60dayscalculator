@@ -1,3 +1,6 @@
+// Page-specific by design: every section below exists because of something in Exim Bank advertisement
+// HRM/MT/M/2026-27/05, its addendum or the official form. Shared tools are components; shared explanations
+// live on /how-we-check-dates/. See "Page-worthiness checklist" in README.md before copying anything.
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -6,39 +9,33 @@ import LastDateCountdown from '@/components/recruitment/LastDateCountdown';
 import KeyDatesTimeline from '@/components/recruitment/KeyDatesTimeline';
 import AtAGlance from '@/components/recruitment/AtAGlance';
 import AgeOnCutoff from '@/components/recruitment/AgeOnCutoff';
-import { siteConfig, MAINTAINER, MAINTAINER_URL, CONTACT_EMAIL, REPORT_URL } from '@/lib/config';
-import { RECRUITMENTS, SITE_CHECKED_AT, formatDate, formatTime } from '@/lib/recruitments';
+import RelatedLastDates from '@/components/recruitment/RelatedLastDates';
+import PageTrail from '@/components/recruitment/PageTrail';
+import { siteConfig, MAINTAINER, MAINTAINER_URL } from '@/lib/config';
+import { RECRUITMENTS, formatDate } from '@/lib/recruitments';
 
 const ID = 'exim-bank-mt-manager-2026';
 const R = RECRUITMENTS.find((x) => x.id === ID)!;
 const PATH = R.pageUrl!;
-const NAME = 'Exim Bank MT and Manager';
-const TITLE = 'Exim Bank MT and Manager Last Date 2026: Days Left to Apply';
+const TITLE = 'Exim Bank MT and Manager Last Date 2026, Age Limits and the ₹3 Lakh Bond';
 const LAST = formatDate(R.end);
 const START = formatDate(R.start);
 const CHECKED = formatDate(R.checkedOn);
-const DESCRIPTION = `Exim Bank Management Trainee and Manager 2026 last date is ${LAST}. Live days-left countdown, fee and print deadlines, age check as on 1 Nov 2026, and where to confirm each date.`;
+const PRINT = formatDate(R.printEnd!);
+const DESCRIPTION = `Exim Bank Management Trainee and Manager last date is ${LAST}, with the written test tentatively the same month. Countdown, age check for both posts, the ₹3 lakh bond and the 20 Nov addendum.`;
 const ADDENDUM = 'https://www.eximbankindia.in/sites/default/files/2026-11/Addendum%20-%20Final_0.pdf';
-const CUTOFF = '2026-11-01';
 
-// Every value is from advertisement HRM/MT/M/2026-27/05; page numbers are as printed on each page.
+// From advertisement HRM/MT/M/2026-27/05; page numbers as printed.
 const GLANCE = [
-  {
-    label: 'Posts',
-    value: '120 in the vacancy table: 90 Management Trainees and 30 Managers (Scale MM-II). The 20 Nov 2026 addendum changes the Management Trainee (Banking Operations) area to 60 posts, so read it too.',
-    ref: 'p. 2; addendum',
-  },
-  { label: 'Age', value: 'Management Trainee 21 to 28 years, Manager 24 to 30 years, as on 1 Nov 2026, with relaxation by category', ref: 'p. 13' },
+  { label: 'Posts', value: '90 Management Trainees and 30 Managers (Scale MM-II) in the vacancy table', ref: 'p. 2' },
+  { label: 'Age', value: 'Management Trainee 21–28, Manager 24–30, on 1 Nov 2026', ref: 'p. 13' },
   {
     label: 'Qualification',
-    value: 'Differs by area. Most posts ask for at least 60% in graduation plus a relevant postgraduate or professional qualification. Manager posts also need post-qualification experience in the area.',
+    value: 'The advertisement sets it separately for 13 trainee areas and 12 manager areas, from Credit and Treasury to Cyber Security, Legal and ESG. Almost all need 60% marks plus a named degree or qualification; manager areas add experience',
     ref: 'pp. 3–12',
   },
-  { label: 'Final-year students', value: 'Can sit the written test if they finish their qualifying exams by May 2027', ref: 'p. 12' },
-  { label: 'Pay', value: 'Management Trainees get ₹65,000 a month during one year of training, then join as Deputy Manager (JM-I)', ref: 'p. 14' },
-  { label: 'Fee', value: '₹600 for General and OBC. ₹100 intimation charges only for SC, ST, PwBD, EWS and women. Not refundable', ref: 'p. 15' },
-  { label: 'Selection', value: 'Written test (tentatively December 2026) in Chennai, Guwahati, Kolkata, Mumbai or New Delhi, then a personal interview', ref: 'pp. 1, 15' },
-  { label: 'One post only', value: 'If you apply for more than one post, only the latest completed application is kept and the other fees are lost', ref: 'p. 1' },
+  { label: 'Pay', value: '₹65,000 a month for the training year; the bank puts starting CTC at about ₹25 lakh (Deputy Manager) and ₹30 lakh (Manager)', ref: 'p. 14' },
+  { label: 'Fee', value: '₹600 for General and OBC; ₹100 intimation charge for SC, ST, PwBD, EWS and women. Lost if you turn out ineligible', ref: 'p. 15' },
 ];
 
 const AGE_POSTS = [
@@ -54,34 +51,60 @@ const AGE_POSTS = [
   },
 ];
 
+const KNOW = [
+  {
+    t: 'The test may come within days of closing',
+    d: `Registration ends ${LAST} and the written test is “tentatively December 2026”. Keep an eye on email and SMS from the day you submit.`,
+    ref: 'p. 1',
+  },
+  {
+    t: 'One post per person',
+    d: 'Register for MT and Manager both and only the later, higher-numbered application survives. The other fee is forfeited.',
+    ref: 'p. 1',
+  },
+  {
+    t: 'The 20 November addendum merged the Banking Operations trainee areas',
+    d: 'Credit/Loans/Advances, Treasury & Accounts, Internal Audit and Risk Management now share one 60-post Management Trainee position and one common exam.',
+    ref: 'addendum',
+  },
+  {
+    t: 'Final-year students are allowed in',
+    d: 'If your final exams finish by May 2027 you can sit the test, but you must prove the degree by joining, and joining is no later than 30 June 2027.',
+    ref: 'p. 12',
+  },
+  {
+    t: 'Joining means signing a ₹3 lakh bond',
+    d: 'Management Trainees bond for the training year plus five years as Deputy Manager. Managers also bond for ₹3 lakh; the notice says “minimum period of 3” without a unit.',
+    ref: 'p. 16',
+  },
+  {
+    t: 'Five exam cities, two interview cities',
+    d: 'Chennai, Guwahati, Kolkata, Mumbai or New Delhi for the test; interviews in Mumbai and/or New Delhi. Centres can change if too few candidates pick one.',
+    ref: 'p. 1',
+  },
+  {
+    t: 'The form drops the “M” from the advertisement number',
+    d: 'The IBPS page says HRM/ MT/ 2026-27/ 05. It is the same drive; its title names both posts.',
+    ref: 'application page',
+  },
+];
+
 const FAQS = [
   {
-    q: 'What is the Exim Bank MT and Manager last date to apply in 2026?',
-    a: `${LAST}. The form opened on ${START}, and registration and fee payment both close on ${LAST} under advertisement ${R.advtNo}.`,
+    q: 'What is the Exim Bank MT and Manager last date 2026?',
+    a: `${LAST}. The window opened ${START}; no closing hour is printed anywhere.`,
   },
   {
-    q: 'What time does the form close on 11 December?',
-    a: 'Neither the advertisement nor the application page gives a closing time. This page counts to 11:59 PM IST, but do not leave it to the last evening.',
+    q: 'Has the Exim Bank last date been extended?',
+    a: `No, as of ${CHECKED}. The only later notice on the careers page is the 20 November addendum, and it changes posts, not dates.`,
   },
   {
-    q: 'Can I edit my application after submitting it?',
-    a: `The official application page gives ${formatDate(R.editEnd!)} as the last date for editing application details, the same day registration closes.`,
+    q: 'I am in the final year of my MBA. Can I apply?',
+    a: 'Yes, as long as your final exams are over by May 2027. The joining offer depends on producing the degree by the joining date.',
   },
   {
-    q: 'What is the last date to print the application?',
-    a: `${formatDate(R.printEnd!)}, as listed on the official application page. Print it as soon as your payment goes through.`,
-  },
-  {
-    q: 'Has the last date been extended?',
-    a: `No, as of ${CHECKED}. The Exim Bank careers page lists only an addendum dated 20 Nov 2026, which changes the Management Trainee (Banking Operations) posts but not the dates.`,
-  },
-  {
-    q: 'When is the written exam?',
-    a: 'The advertisement says tentatively December 2026. The exact date comes in the call letter and on the Exim Bank careers page.',
-  },
-  {
-    q: 'Can I apply for both Management Trainee and Manager?',
-    a: 'No. The advertisement allows one post. If you register for more than one, only the latest completed application is kept and the fee for the others is lost.',
+    q: 'When do I get the Exim Bank call letter?',
+    a: 'The advertisement gives only “December 2026” for the test. The exact date comes in the call letter and on the Exim Bank careers page.',
   },
 ];
 
@@ -94,9 +117,6 @@ export const metadata: Metadata = {
 };
 
 export default function EximBankLastDatePage() {
-  const checkedDay = SITE_CHECKED_AT.slice(0, 10);
-  const others = RECRUITMENTS.filter((x) => x.id !== ID && x.end >= checkedDay).sort((a, b) => a.end.localeCompare(b.end));
-
   const toolSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -110,13 +130,10 @@ export default function EximBankLastDatePage() {
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     inLanguage: 'en-IN',
     featureList: [
-      'Live countdown to the last date in days, hours and minutes (IST)',
-      'Every deadline with days remaining: apply, fee payment, editing, printing',
-      '"Apply before the last date" planner',
+      'Countdown to 11 Dec 2026 in IST, with the 26 Dec print deadline',
+      'Age check on 1 Nov 2026 for Management Trainee and Manager, by category',
+      'Annotated screenshot of the official IBPS dates table',
       'Google Calendar reminders',
-      'Age check as on the 1 Nov 2026 cut-off date, by post and category',
-      'Key facts from the advertisement with page numbers',
-      'Highlighted screenshot of the dates on the official application page',
     ],
     screenshot: `${siteConfig.url}/images/how-to-check/exim-bank-mt-manager-application-dates.jpg`,
     author: { '@type': 'Person', name: MAINTAINER, url: `${siteConfig.url}${MAINTAINER_URL}` },
@@ -130,32 +147,34 @@ export default function EximBankLastDatePage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-5">
+    <article
+      data-unique-scope={`recruitment:${ID}`}
+      data-names="Exim Bank|Export-Import Bank of India|India Exim Bank|MT|Management Trainee|Management Trainees|Manager|Managers|IBPS"
+      className="max-w-5xl mx-auto px-4 py-5"
+    >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(toolSchema).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
       <Breadcrumb
         items={[
           { name: 'Last dates', url: '/' },
-          { name: `${NAME} last date 2026`, url: PATH },
+          { name: 'Exim Bank MT and Manager last date 2026', url: PATH },
         ]}
       />
 
       <header className="mb-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-orange-700">Free tool · last checked {CHECKED}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-orange-700">Export-Import Bank of India · re-checked {CHECKED}</p>
         <h1 className="text-[22px] sm:text-3xl font-black text-gray-900 leading-tight mt-1">{TITLE}</h1>
         <p className="text-sm text-gray-600 mt-2">
-          Export-Import Bank of India · Advt. {R.advtNo} · {R.vacancies} posts ·{' '}
+          Advt. {R.advtNo} ·{' '}
           <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-            official advertisement
+            advertisement PDF
           </a>{' '}
           ·{' '}
-          <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-            Exim Bank careers page
-          </a>
-        </p>
-        <p className="text-sm text-gray-600 mt-1">
-          Checked by{' '}
-          <Link href={MAINTAINER_URL} className="font-semibold text-blue-700 underline">
+          <a href={ADDENDUM} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+            addendum
+          </a>{' '}
+          · by{' '}
+          <Link href={MAINTAINER_URL} className="text-blue-700 underline">
             {MAINTAINER}
           </Link>
         </p>
@@ -163,75 +182,84 @@ export default function EximBankLastDatePage() {
 
       <div className="rounded-2xl bg-gray-900 text-white p-4 sm:p-5 mb-5">
         <p className="text-base sm:text-lg leading-relaxed">
-          Exim Bank MT and Manager last date 2026: <strong className="text-orange-300">{LAST}</strong>. Registration, fee
-          payment and editing all close that day, with no closing time given. Print your application by{' '}
-          {formatDate(R.printEnd!)}.
+          <strong className="text-orange-300">{LAST}</strong> closes registration, fee and edits in one go. Unlike most bank
+          drives, the written test is pencilled in for the same month, so submit early and print by {PRINT}.
         </p>
       </div>
 
-      <LastDateCountdown recruitmentId={ID} label={NAME} />
-
-      <section id="at-a-glance" className="mt-10 max-w-3xl scroll-mt-6" aria-labelledby="glance-title">
-        <h2 id="glance-title" className="text-2xl font-black text-gray-900">
-          Exim Bank MT and Manager 2026 at a glance
-        </h2>
-        <p className="text-gray-600 mt-1 mb-4">Check these before you pay. Each fact has the page of the advertisement it is printed on.</p>
-        <AtAGlance
-          rows={GLANCE}
-          source={
-            <>
-              From the{' '}
-              <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                advertisement
-              </a>{' '}
-              and the{' '}
-              <a href={ADDENDUM} target="_blank" rel="noopener noreferrer" className="underline">
-                addendum of 20 Nov 2026
-              </a>
-              , read on {CHECKED}.
-            </>
-          }
-        />
-        <h3 id="age-check" className="text-lg font-black text-gray-900 mt-6 mb-2 scroll-mt-6">
-          Check your age as on 1 November 2026
-        </h3>
-        <AgeOnCutoff
-          cutoff={CUTOFF}
-          posts={AGE_POSTS}
-          categories={['UR', 'EWS', 'OBC', 'SC', 'ST', 'PwBD-UR', 'PwBD-OBC', 'PwBD-SC/ST']}
-          pageRef="advertisement, page 13"
-        />
-      </section>
-
-      <section id="key-dates" className="mt-10 max-w-3xl scroll-mt-6" aria-labelledby="dates-title">
-        <h2 id="dates-title" className="text-2xl font-black text-gray-900">
-          Important dates and days left
-        </h2>
-        <p className="text-gray-600 mt-1 mb-4">Every deadline in one place, counted in IST.</p>
-        <KeyDatesTimeline recruitmentId={ID} />
-      </section>
+      <LastDateCountdown recruitmentId={ID} label="Exim Bank MT and Manager" />
 
       <div className="max-w-3xl">
+        <section id="know" className="mt-10 scroll-mt-6" aria-labelledby="know-title">
+          <h2 id="know-title" className="text-2xl font-black text-gray-900">
+            Seven things to know before you register
+          </h2>
+          <p className="text-gray-600 mt-1">From the 26-page advertisement, its one-page addendum and the IBPS form.</p>
+          <ol className="mt-4 space-y-2">
+            {KNOW.map((m, i) => (
+              <li key={m.t} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-4">
+                <span className="w-7 h-7 shrink-0 rounded-full bg-blue-900 text-white font-black flex items-center justify-center text-sm">
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block font-bold text-gray-900">{m.t}</span>
+                  <span className="text-gray-700">{m.d}</span>{' '}
+                  <span className="text-xs text-gray-500">({m.ref})</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="at-a-glance" className="mt-10 scroll-mt-6" aria-labelledby="glance-title">
+          <h2 id="glance-title" className="text-2xl font-black text-gray-900">
+            120 posts, ₹600 fee, two age bands
+          </h2>
+          <div className="mt-4">
+            <AtAGlance
+              rows={GLANCE}
+              source={
+                <>
+                  From the{' '}
+                  <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                    advertisement
+                  </a>
+                  , read {CHECKED}.
+                </>
+              }
+            />
+          </div>
+          <h3 id="age-check" className="text-lg font-black text-gray-900 mt-6 mb-2 scroll-mt-6">
+            Trainee 21–28 or Manager 24–30: your age on 1 November 2026
+          </h3>
+          <AgeOnCutoff
+            cutoff="2026-11-01"
+            posts={AGE_POSTS}
+            categories={['UR', 'EWS', 'OBC', 'SC', 'ST', 'PwBD-UR', 'PwBD-OBC', 'PwBD-SC/ST']}
+            pageRef="advertisement, page 13"
+          />
+        </section>
+
+        <section id="key-dates" className="mt-10 scroll-mt-6" aria-labelledby="dates-title">
+          <h2 id="dates-title" className="text-2xl font-black text-gray-900">
+            Everything stops on 11 December except printing
+          </h2>
+          <div className="mt-4">
+            <KeyDatesTimeline recruitmentId={ID} />
+          </div>
+        </section>
+
         <section className="mt-10" aria-labelledby="howto-title">
           <h2 id="howto-title" className="text-2xl font-black text-gray-900">
-            How to check the Exim Bank last date yourself
+            Where the official form shows 11/12/2026
           </h2>
-          <ol className="mt-3 space-y-2 text-gray-700 list-decimal pl-5">
-            <li>
-              Open the{' '}
-              <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                Exim Bank careers page
-              </a>{' '}
-              and find “Advertisement No. HRM/MT/M/2026-27/05”. The addendum and the online application link sit next to it.
-            </li>
-            <li>
-              The application link opens{' '}
-              <a href={R.applyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                ibpsreg.ibps.in/iebmtmnov26
-              </a>
-              , the official form hosted by IBPS. Its “Important Events” table, below, has every deadline.
-            </li>
-          </ol>
+          <p className="text-gray-600 mt-1">
+            The careers page at eximbankindia.in/careers links to{' '}
+            <a href={R.applyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+              ibpsreg.ibps.in/iebmtmnov26
+            </a>
+            . Its “Important Events” table, captured {CHECKED}:
+          </p>
           <figure className="mt-4">
             <div className="overflow-x-auto rounded-xl border border-gray-200 max-w-2xl">
               <a href="/images/how-to-check/exim-bank-mt-manager-application-dates.jpg" target="_blank" rel="noopener noreferrer" className="block">
@@ -246,35 +274,17 @@ export default function EximBankLastDatePage() {
               </a>
             </div>
             <figcaption className="mt-1 text-xs text-gray-500">
-              <span className="sm:hidden">Swipe sideways to see the whole screenshot, or tap it to open full size. </span>
-              Highlighted rows on the official application page, {CHECKED}.
+              <span data-shared="hint" className="sm:hidden">Swipe sideways or tap to open full size. </span>
+              1: title without the “M” · 2: registration closes 11/12/2026 · 3: edits close the same day · 4: print until
+              26/12/2026 · 5: fee window from 27/11/2026.
             </figcaption>
           </figure>
-          <ol className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-            {[
-              ['1', 'Page title', 'Names the drive and advertisement 2026-27/05'],
-              ['2', 'Closure of registration', `${LAST}, the last date to apply`],
-              ['3', 'Closure for editing', `${formatDate(R.editEnd!)}, no changes after this`],
-              ['4', 'Last date for printing', `${formatDate(R.printEnd!)}`],
-              ['5', 'Online fee payment', `${START} to ${formatDate(R.feeEnd!)}`],
-            ].map(([n, t, d]) => (
-              <li key={n} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3">
-                <span className="w-7 h-7 shrink-0 rounded-full bg-orange-600 text-white font-black flex items-center justify-center">{n}</span>
-                <span>
-                  <span className="block font-bold text-gray-900">{t}</span>
-                  <span className="text-gray-600">{d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            <strong>Watch out:</strong> the application page writes the number as “HRM/ MT/ 2026-27/ 05”, without the “M”
-            the advertisement uses. It is the same recruitment; the page title names both Management Trainees and Managers.
-          </p>
         </section>
 
-        <section className="mt-10">
-          <h2 className="text-2xl font-black text-gray-900 mb-3">Frequently asked questions</h2>
+        <section className="mt-10" aria-labelledby="faq-title">
+          <h2 id="faq-title" className="text-2xl font-black text-gray-900 mb-3">
+            Before you pay the Exim Bank fee
+          </h2>
           <div className="space-y-2">
             {FAQS.map((f) => (
               <details key={f.q} className="rounded-xl border border-gray-200 bg-white px-4">
@@ -285,92 +295,24 @@ export default function EximBankLastDatePage() {
           </div>
         </section>
 
-        <section className="mt-10" aria-labelledby="related-title">
-          <h2 id="related-title" className="text-2xl font-black text-gray-900 mb-3">
-            Other last dates closing soon
-          </h2>
-          <ul className="space-y-2">
-            {others.map((o) => (
-              <li key={o.id} className="rounded-xl border border-gray-200 bg-white p-3 text-gray-700">
-                <a
-                  href={o.pageUrl ?? o.noticeUrl}
-                  className="text-blue-700 underline font-semibold"
-                  {...(o.pageUrl ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                >
-                  {o.orgShort} {o.post}
-                  {o.pageUrl ? '' : ' (notice ↗)'}
-                </a>
-                <span className="block text-sm">
-                  Last date {formatDate(o.end)}
-                  {o.endTime ? `, ${formatTime(o.endTime)} IST` : ''}
-                </span>
-              </li>
-            ))}
-            <li className="p-3">
-              <Link href="/" className="text-blue-700 underline font-semibold">
-                All government job last dates, nearest first
-              </Link>
-            </li>
-          </ul>
-        </section>
+        <RelatedLastDates excludeId={ID} />
 
-        <footer className="mt-10 rounded-2xl border border-gray-200 bg-gray-50 p-5 text-sm text-gray-700">
-          <p>
-            Compiled and checked by{' '}
-            <Link href={MAINTAINER_URL} className="text-blue-700 underline">
-              {MAINTAINER}
-            </Link>
-            . Dates come from Exim Bank advertisement {R.advtNo}, its addendum, the Exim Bank careers page and the official
-            application page it links to, last checked on {CHECKED}.
-          </p>
-          <p className="font-bold text-gray-900 mt-4 mb-1">Sources</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              <a href={R.noticeUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                Advertisement {R.advtNo} (PDF)
-              </a>
-            </li>
-            <li>
-              <a href={ADDENDUM} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                Addendum, 20 Nov 2026 (PDF)
-              </a>
-            </li>
-            <li>
-              <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                Exim Bank careers page
-              </a>
-            </li>
-            <li>
-              <a href={R.applyUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                Official application page (IBPS-hosted)
-              </a>
-            </li>
-          </ul>
-          <p className="font-bold text-gray-900 mt-4 mb-1">Update log</p>
-          <ul className="space-y-1">
-            {[...R.changes, { date: '2026-12-03', text: 'Page published on this site.' }].map((u) => (
-              <li key={u.text}>
-                <span className="font-semibold">{formatDate(u.date)}:</span> {u.text}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4">
-            Spotted a wrong date? Email{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline">
-              {CONTACT_EMAIL}
-            </a>{' '}
-            or{' '}
-            <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-              report it on GitHub
-            </a>
-            .
-          </p>
-          <p className="text-xs text-gray-500 mt-3">
-            Independent tool, not run by or connected with Export-Import Bank of India or IBPS. The official advertisement
-            and any notice on the Exim Bank careers page are the final word.
-          </p>
-        </footer>
+        <PageTrail
+          organisation="Export-Import Bank of India"
+          formHost="IBPS"
+          sources={[
+            { label: `Exim Bank advertisement ${R.advtNo} (PDF)`, href: R.noticeUrl },
+            { label: 'Addendum, 20 Nov 2026 (PDF)', href: ADDENDUM },
+            { label: 'Exim Bank careers page', href: R.sourcePage },
+            { label: 'Official application page (IBPS-hosted)', href: R.applyUrl! },
+          ]}
+          updates={[
+            ...R.changes,
+            { date: '2026-12-03', text: 'Page published.' },
+            { date: '2026-12-03', text: 'Added the bond, joining deadline and exam-city details from the advertisement.' },
+          ]}
+        />
       </div>
-    </div>
+    </article>
   );
 }

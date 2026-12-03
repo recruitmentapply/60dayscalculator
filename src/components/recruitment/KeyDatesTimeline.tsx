@@ -49,7 +49,7 @@ export default function KeyDatesTimeline({ recruitmentId }: { recruitmentId: str
   ];
 
   return (
-    <ol className="relative border-l-2 border-gray-200 ml-3 space-y-4">
+    <ol data-shared="tool" className="relative border-l-2 border-gray-200 ml-3 space-y-4">
       {items.map((m) => {
         const raw = badge(m.date, today);
         const b = m.key === 'start' && raw.text === 'Passed' ? { ...raw, text: 'Opened' } : raw;

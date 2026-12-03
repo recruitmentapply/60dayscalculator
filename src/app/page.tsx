@@ -95,24 +95,15 @@ export default function HomePage() {
         <h2 id="how-title" className="text-xl font-black text-gray-900">
           How we check dates
         </h2>
-        <ol className="mt-3 space-y-2 text-gray-700 list-decimal pl-5">
-          <li>
-            A date goes on this page only from the recruiting organisation’s own notice, corrigendum, careers page or the
-            official application form it links to. News sites and other portals only tell us where to look.
-          </li>
-          <li>
-            Every row keeps its proof: the advertisement number, the official notice link and the date we checked it. If
-            the notice leaves something out, such as a closing time, we say so instead of guessing.
-          </li>
-          <li>
-            “Open”, “Closes today” and “Closed” are worked out from the dates in your browser, in Indian Standard Time, so
-            they stay correct between our checks.
-          </li>
-          <li>
-            A changed date is shown only with the official corrigendum. Mistakes are corrected openly, and each row’s
-            change history is under “Notice details and source”.
-          </li>
-        </ol>
+        <p className="mt-2 text-gray-700">
+          A date goes on this list only from the recruiting organisation’s own notice, careers page or official
+          application form, and every row shows when we read it. Statuses are worked out in your browser in IST, and a
+          changed date appears only with the official extension or corrigendum.{' '}
+          <Link href="/how-we-check-dates/" className="text-blue-700 underline">
+            Read the full method
+          </Link>
+          .
+        </p>
         <p className="mt-3 text-sm text-gray-500">
           Sources last checked: {formatDate(SITE_CHECKED_AT)} by{' '}
           <Link href={MAINTAINER_URL} className="text-blue-700 underline">

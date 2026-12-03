@@ -97,7 +97,7 @@ export default async function AuthorPage({ params }: PageProps) {
         </ul>
         <p className="mt-3">
           The full method is on the{' '}
-          <Link href="/#how-we-check" className="text-blue-700 underline">
+          <Link href="/how-we-check-dates/" className="text-blue-700 underline">
             homepage
           </Link>{' '}
           and the{' '}
