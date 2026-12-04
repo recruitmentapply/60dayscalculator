@@ -40,7 +40,9 @@ export default function KeyDatesTimeline({ recruitmentId }: { recruitmentId: str
       label: 'Last date to apply (registration closes)',
       date: r.end,
       main: true,
-      note: r.endTime ? `Closes at ${formatTime(r.endTime)} IST, not midnight.` : 'No closing time given. Finish well before the evening.',
+      note: r.endTime
+        ? `Closes at ${formatTime(r.endTime)} IST${r.endTime === '23:59' ? ', the last minute of the day' : ', not midnight'}.`
+        : 'No closing time given. Finish well before the evening.',
     },
     ...(r.feeEnd ? [{ key: 'fee', label: 'Last date to pay the fee', date: r.feeEnd, note: 'Registration counts only after the fee is paid.' }] : []),
     ...(r.editEnd ? [{ key: 'edit', label: 'Last date to edit application details', date: r.editEnd }] : []),

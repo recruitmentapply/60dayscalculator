@@ -26,7 +26,7 @@ const H1 = 'UCO Bank CRO Recruitment Last Date to Apply 2026';
 const TITLE = `UCO Bank CRO Recruitment Last Date 2026: ${formatDate(R.end).replace(/ \d{4}$/, '')}, and What 5 Past Drives Show`;
 
 // State of the official "Click Here to Apply Online" link at the last check. Update after every re-check.
-const LINK_CHECK = { when: `${CHECKED}, 2:50 PM IST`, works: false };
+const LINK_CHECK = { when: `${CHECKED}, 6:00 PM IST`, works: true, failedAt: '2:45 and 2:50 PM IST' };
 
 const ELIGIBILITY_ON = '2026-12-01';
 const MIN_AGE = 40;
@@ -132,7 +132,7 @@ export default function UcoCroLastDatePage() {
           {END_DAY}, {LAST}
         </p>
         <ul className="mt-2 space-y-1 text-gray-100 text-base leading-relaxed">
-          <li>Online registration and fee payment both end that day. No closing hour is printed.</li>
+          <li>Online registration and fee payment both end that day, at 11:59 PM according to the application form.</li>
           <li>
             Eligibility is judged as on {formatDate(ELIGIBILITY_ON)}: age {MIN_AGE} to {MAX_AGE}, so born {BORN_FROM} to{' '}
             {BORN_TO}.
@@ -175,7 +175,7 @@ export default function UcoCroLastDatePage() {
                   [formatDate(ELIGIBILITY_ON), 'Age, qualification and experience all counted on this day', 'Parts A and C'],
                   [START, 'Advertisement issued; registration and payment open', 'Page 1'],
                   [LAST, 'Registration and payment close, together', 'Page 1; part J'],
-                  ['Not given', 'Closing hour', '—'],
+                  ['11:59 PM', 'Closing time, given on the form only', 'Application form'],
                   ['Not given', 'Edit window: the form cannot be changed once submitted', 'Part K'],
                   ['Not given', 'Separate print deadline', '—'],
                   ['Not given', 'Shortlist, interview and result', 'Part G'],
@@ -199,11 +199,13 @@ export default function UcoCroLastDatePage() {
         {/* 2 */}
         <section id="apply-link" className="mt-10 scroll-mt-6" aria-labelledby="link-title">
           <h2 id="link-title" className={H2}>
-            The apply link, as we found it
+            The apply link: 404 in the afternoon, working by evening
           </h2>
           {LINK_CHECK.works ? (
             <p className="mt-2 rounded-xl border border-green-200 bg-green-50 p-3 text-green-900">
-              At {LINK_CHECK.when} the careers row’s “Click Here to Apply Online” opened the registration form.
+              <strong>Working.</strong> At {LINK_CHECK.when} the careers row’s “Click Here to Apply Online” opened the CRO
+              registration form. Earlier the same day, at {LINK_CHECK.failedAt}, that address returned “HTTP Status 404 – Not
+              Found”, so anyone who found it broken earlier should try again.
             </p>
           ) : (
             <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900">
@@ -213,25 +215,59 @@ export default function UcoCroLastDatePage() {
               not.
             </p>
           )}
-          <p className="text-gray-700 mt-3">
-            Part J allows only the link on the Bank’s own website, and the advertisement says revisions appear there only.
-            So the sensible course is simple:
-          </p>
-          <ul className="mt-2 space-y-1 text-gray-700 list-disc pl-5">
+          <h3 className="text-lg font-black text-gray-900 mt-6">What the live form adds to the advertisement</h3>
+          <ul className="mt-2 space-y-2 text-gray-700 list-disc pl-5">
             <li>
-              Open the link from{' '}
-              <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
-                uco.bank.in/job-opportunities
-              </a>{' '}
-              each time rather than from a bookmark; the row may get a new address.
+              <strong>A closing time.</strong>{' '}
+              Its Application window box reads “Last date to submit &amp; pay 24-12-2026, 11:59
+              PM”. The advertisement gives only the date, so the countdown on this page now runs to 11:59 PM, with the form as
+              its source.
             </li>
-            <li>Ignore application links passed around elsewhere. No other mode is accepted.</li>
             <li>
-              If it is still broken with a week left, the only contacts the advertisement prints are the HRM Department,
-              033-4455 7379 and hohrd.calcutta@uco.bank.in.
+              <strong>A different advertisement number.</strong> The form’s banner says HO/HRM/RECR/2026-27/COM-02; the
+              advertisement PDF and the careers row say COM-03. Everything else on the form, the post, dates, age band and fees,
+              matches COM-03, and COM-02 on the careers list is this year’s apprentice notice. Treat it as a label slip, but quote
+              COM-03 in any email to the bank.
             </li>
+            <li>
+              <strong>Save and return.</strong> The form can be saved and reopened until you submit; after submission it locks. It
+              works in six steps: register with a mobile OTP, personal details, qualifications, experience spells, documents,
+              then submit and pay.
+            </li>
+            <li>
+              <strong>One registration per email and mobile.</strong> A second attempt with the same email or number is not a
+              second application.
+            </li>
+            <li>Emails arrive at registration, at submission and on successful payment. If the payment email does not come, sign in and check the payment status before the deadline.</li>
           </ul>
-          <p className="text-sm text-gray-600 mt-2">This page will record the time the form is first seen working.</p>
+          <figure className="mt-4">
+            <div className="overflow-x-auto rounded-xl border border-gray-200 max-w-2xl">
+              <a href="/images/how-to-check/uco-bank-cro-application-form.jpg" target="_blank" rel="noopener noreferrer" className="block">
+                <Image
+                  src="/images/how-to-check/uco-bank-cro-application-form.jpg"
+                  width={800}
+                  height={551}
+                  loading="lazy"
+                  alt="UCO Bank Chief Risk Officer online application form, with the banner label HO/HRM/RECR/2026-27/COM-02, the Register and apply button, and the row Last date to submit and pay 24-12-2026, 11:59 PM highlighted"
+                  className="w-full h-auto min-w-[560px] sm:min-w-0"
+                />
+              </a>
+            </div>
+            <figcaption className="mt-1 text-xs text-gray-500">
+              <span data-shared="hint" className="sm:hidden">
+                Swipe sideways or tap to open full size.{' '}
+              </span>
+              The form at {LINK_CHECK.when}. 1: banner says COM-02 · 2: where to start · 3: closing time 11:59 PM.
+            </figcaption>
+          </figure>
+          <p className="text-sm text-gray-700 mt-4">
+            Use only the link in the row on{' '}
+            <a href={R.sourcePage} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">
+              uco.bank.in/job-opportunities
+            </a>
+            ; part J accepts no other mode. For problems, the advertisement prints the HRM Department, 033-4455 7379 and
+            hohrd.calcutta@uco.bank.in.
+          </p>
         </section>
 
         {/* 3 */}
