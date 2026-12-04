@@ -41,7 +41,7 @@ export const NOTICES = [
 
 // Union Bank vs UCO Bank CRO notices open in December 2026, both read 4 Dec 2026.
 export const VS_UCO = [
-  { item: 'Last date', union: `${formatDate(R.end)}, 11:59:59 PM`, uco: '24 Dec 2026, no hour given' },
+  { item: 'Last date', union: `${formatDate(R.end)}, 11:59:59 PM`, uco: '24 Dec 2026, 11:59 PM (per its form)' },
   { item: 'Age band', union: '35 to 55', uco: '40 to 57' },
   { item: 'Everything counted on', union: '1 Dec 2026', uco: '1 Dec 2026' },
   { item: 'Fee', union: '₹1,180; ₹177 SC/ST/PwBD', uco: '₹1,000; ₹500 SC/ST/PwBD' },
