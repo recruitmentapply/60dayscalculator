@@ -170,7 +170,7 @@ export const RECRUITMENTS: Recruitment[] = [
     location: 'All India',
     start: '2026-12-03',
     end: '2026-12-24',
-    endTime: null,
+    endTime: '23:59',
     feeEnd: '2026-12-24',
     nextStep: 'Shortlisting by a screening committee, then a personal interview and/or other method; dates not announced.',
     noticeUrl:
@@ -180,7 +180,7 @@ export const RECRUITMENTS: Recruitment[] = [
     sourcePage: 'https://www.uco.bank.in/job-opportunities',
     checkedOn: '2026-12-04',
     notes: [
-      'Online registration and fee payment run 03-12-2026 to 24-12-2026; no closing hour is printed.',
+      'Online registration and fee payment run 03-12-2026 to 24-12-2026; the application form gives 11:59 PM as the closing time.',
       'Eligibility, including age 40 to 57, is counted on 01-12-2026.',
       'No change is possible after the online form is submitted.',
     ],
@@ -188,6 +188,10 @@ export const RECRUITMENTS: Recruitment[] = [
       {
         date: '2026-12-04',
         text: 'Added from the advertisement dated 03-12-2026 and the UCO Bank careers list. At 2:45 PM IST the careers row’s “Click Here to Apply Online” link (onlineappl.ucoonline.bank.in/CRO_RCER/) returned “HTTP Status 404 – Not Found”, while other UCO forms on the same server loaded. Still the same at 2:50 PM IST.',
+      },
+      {
+        date: '2026-12-04',
+        text: 'At 6:00 PM IST the same link opened the live CRO application form. It shows “Last date to submit & pay 24-12-2026, 11:59 PM” and labels the recruitment HO/HRM/RECR/2026-27/COM-02, though the advertisement and careers row say COM-03.',
       },
     ],
   },
