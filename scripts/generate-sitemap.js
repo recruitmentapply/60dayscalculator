@@ -66,6 +66,12 @@ const PAGES = [
     priority: '0.9',
   },
   {
+    path: '/punjab-sind-bank-so-recruitment-last-date-2026/',
+    sources: ['src/app/(psb)/punjab-sind-bank-so-recruitment-last-date-2026/page.tsx', 'src/app/(psb)/punjab-sind-bank-so-recruitment-last-date-2026/content.tsx', 'public/images/how-to-check/punjab-sind-bank-so-recruitment-listing.jpg', 'public/images/how-to-check/punjab-sind-bank-so-application-dates.jpg', ...TOOLS, DATA],
+    changefreq: 'daily',
+    priority: '0.9',
+  },
+  {
     path: '/uco-bank-cro-recruitment-last-date-2026/',
     sources: ['src/app/(uco)/uco-bank-cro-recruitment-last-date-2026/page.tsx', 'src/app/(uco)/uco-bank-cro-recruitment-last-date-2026/content.tsx', 'public/images/how-to-check/uco-bank-cro-careers-listing.jpg', ...TOOLS, DATA],
     changefreq: 'daily',
