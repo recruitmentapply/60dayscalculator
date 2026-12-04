@@ -55,6 +55,7 @@ export default function AgeOnCutoff({
   categories,
   pageRef,
   note,
+  reading,
 }: {
   cutoff: string;
   posts: AgePost[];
@@ -63,6 +64,8 @@ export default function AgeOnCutoff({
   pageRef: string;
   /** Extra rule from the notice, shown under the result. */
   note?: string;
+  /** How the notice words the limit, when it is not the usual “not above N years”. */
+  reading?: string;
 }) {
   const [dob, setDob] = useState('');
   const [cat, setCat] = useState<AgeCategory>(categories[0]);
@@ -170,7 +173,7 @@ export default function AgeOnCutoff({
         <strong>{formatDate(bornTo)}</strong>.
       </p>
       <p className="text-xs text-gray-500 mt-2">
-        Ages are in completed years, the usual reading of “not above {post.max.UR} years”. Limits and relaxations are from the{' '}
+        {reading ?? `Ages are in completed years, the usual reading of “not above ${post.max.UR} years”.`} Limits and relaxations are from the{' '}
         {pageRef}.{note ? ` ${note}` : ''} Age relaxation needs a valid certificate. Nothing you enter leaves your
         browser.
       </p>

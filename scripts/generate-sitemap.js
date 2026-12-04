@@ -71,6 +71,12 @@ const PAGES = [
     changefreq: 'daily',
     priority: '0.9',
   },
+  {
+    path: '/rbi-grade-a-recruitment-last-date-2026/',
+    sources: ['src/app/(rbi)/rbi-grade-a-recruitment-last-date-2026/page.tsx', 'src/app/(rbi)/rbi-grade-a-recruitment-last-date-2026/content.tsx', 'public/images/how-to-check/rbi-grade-a-vacancies-listing.jpg', 'public/images/how-to-check/rbi-grade-a-application-dates.jpg', ...TOOLS, DATA],
+    changefreq: 'daily',
+    priority: '0.9',
+  },
   { path: '/how-we-check-dates/', sources: ['src/app/how-we-check-dates/page.tsx'], changefreq: 'monthly', priority: '0.6' },
   { path: '/about/', sources: ['src/app/about/page.tsx'], changefreq: 'monthly', priority: '0.6' },
   { path: '/author/supraja/', sources: ['src/app/author/[slug]/page.tsx', 'src/lib/config.ts', DATA], changefreq: 'weekly', priority: '0.6' },
