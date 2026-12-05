@@ -18,6 +18,7 @@ const CATEGORY_LABEL: Record<AgeCategory, string> = {
 
 export interface AgePost {
   name: string;
+  /** Lowest allowed age; 0 when the notice prints only an upper limit. */
   min: number;
   /** Highest allowed age (completed years) for each category, as printed in the notice. */
   max: Record<AgeCategory, number>;
@@ -78,19 +79,20 @@ export default function AgeOnCutoff({
     const age = completedAge(dob, cutoff);
     const max = post.max[cat];
     const ageText = `${age.years} years, ${age.months} months and ${age.days} days`;
-    if (age.years < post.min) {
+    if (post.min > 0 && age.years < post.min) {
       return { kind: 'bad' as const, age: ageText, text: `Below the minimum age of ${post.min} on ${formatDate(cutoff)}.` };
     }
     if (age.years > max) {
       return { kind: 'bad' as const, age: ageText, text: `Above the upper limit of ${max} years for ${CATEGORY_LABEL[cat]}.` };
     }
-    const nearEdge = (age.years === max && age.months === 11) || (age.years === post.min && age.months === 0);
+    const nearEdge = (age.years === max && age.months === 11) || (post.min > 0 && age.years === post.min && age.months === 0);
+    const range = post.min > 0 ? `${post.min}–${max} years` : `upper limit of ${max} years`;
     return {
       kind: nearEdge ? ('warn' as const) : ('ok' as const),
       age: ageText,
       text: nearEdge
-        ? `Within ${post.min}–${max} years, but only just. Confirm with the notice before you pay the fee.`
-        : `Within the ${post.min}–${max} years allowed for ${CATEGORY_LABEL[cat]}.`,
+        ? `Within the ${range}, but only just. Confirm with the notice before you pay the fee.`
+        : `Within the ${range} for ${CATEGORY_LABEL[cat]}.`,
     };
   }, [dob, cat, post, cutoff]);
 
@@ -169,8 +171,14 @@ export default function AgeOnCutoff({
 
       <p className="text-sm text-gray-700 mt-4">
         For {CATEGORY_LABEL[cat]}
-        {posts.length > 1 ? `, ${post.name}` : ''}: born on or after <strong>{formatDate(bornFrom)}</strong> and on or before{' '}
-        <strong>{formatDate(bornTo)}</strong>.
+        {posts.length > 1 ? `, ${post.name}` : ''}: born on or after <strong>{formatDate(bornFrom)}</strong>
+        {post.min > 0 ? (
+          <>
+            {' '}and on or before <strong>{formatDate(bornTo)}</strong>.
+          </>
+        ) : (
+          '. The notice sets no minimum age.'
+        )}
       </p>
       <p className="text-xs text-gray-500 mt-2">
         {reading ?? `Ages are in completed years, the usual reading of “not above ${post.max.UR} years”.`} Limits and relaxations are from the{' '}
