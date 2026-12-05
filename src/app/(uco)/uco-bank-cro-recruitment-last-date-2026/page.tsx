@@ -10,6 +10,7 @@ import LastDateCountdown from '@/components/recruitment/LastDateCountdown';
 import KeyDatesTimeline from '@/components/recruitment/KeyDatesTimeline';
 import ApplicationWindowBar from '@/components/recruitment/ApplicationWindowBar';
 import PriorityTracker from '@/components/recruitment/PriorityTracker';
+import AddToCalendar from '@/components/recruitment/AddToCalendar';
 import RelatedLastDates from '@/components/recruitment/RelatedLastDates';
 import PageTrail from '@/components/recruitment/PageTrail';
 import { siteConfig, MAINTAINER, MAINTAINER_URL } from '@/lib/config';
@@ -26,7 +27,10 @@ const H1 = 'UCO Bank CRO Recruitment Last Date to Apply 2026';
 const TITLE = `UCO Bank CRO Recruitment Last Date 2026: ${formatDate(R.end).replace(/ \d{4}$/, '')}, and What 5 Past Drives Show`;
 
 // State of the official "Click Here to Apply Online" link at the last check. Update after every re-check.
-const LINK_CHECK = { when: `${CHECKED}, 6:00 PM IST`, works: true, failedAt: '2:45 and 2:50 PM IST' };
+const LINK_CHECK = { when: '4 Dec 2026, 6:00 PM IST', works: true, failedAt: '2:45 and 2:50 PM IST' };
+// Latest look at the careers row for a corrigendum or extension. Update after every re-check.
+const ROW_CHECK = `${CHECKED}, 7:57 AM IST`;
+const UNION = RECRUITMENTS.find((x) => x.id === 'union-bank-cro-2026');
 
 const ELIGIBILITY_ON = '2026-12-01';
 const MIN_AGE = 40;
@@ -108,7 +112,7 @@ export default function UcoCroLastDatePage() {
 
       <header className="mb-4">
         <p className="text-xs font-bold uppercase tracking-wide text-orange-700">
-          Advt. {R.advtNo} · checked {LINK_CHECK.when}
+          Advt. {R.advtNo} · careers page checked {ROW_CHECK}
         </p>
         <h1 className="text-[26px] sm:text-4xl font-black text-gray-900 leading-tight mt-1">{H1}</h1>
         <p className="text-sm text-gray-600 mt-2">
@@ -127,17 +131,20 @@ export default function UcoCroLastDatePage() {
       </header>
 
       <div className="rounded-2xl bg-gray-900 text-white p-4 sm:p-5 mb-5">
-        <p className="text-xs font-bold uppercase tracking-wide text-orange-300">UCO Bank Chief Risk Officer: last date</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-orange-300">UCO Bank CRO last date to apply</p>
         <p className="text-2xl sm:text-3xl font-black mt-1">
-          {END_DAY}, {LAST}
+          {END_DAY}, {LAST}, 11:59 PM IST
         </p>
-        <ul className="mt-2 space-y-1 text-gray-100 text-base leading-relaxed">
-          <li>Online registration and fee payment both end that day, at 11:59 PM according to the application form.</li>
+        <p className="text-xs text-gray-400 mt-1">Date: advertisement page 1 and part J · Time: the online application form</p>
+        <ul className="mt-3 space-y-1 text-gray-100 text-base leading-relaxed">
           <li>
-            Eligibility is judged as on {formatDate(ELIGIBILITY_ON)}: age {MIN_AGE} to {MAX_AGE}, so born {BORN_FROM} to{' '}
-            {BORN_TO}.
+            <strong className="text-green-300">No extension.</strong> Careers page checked {ROW_CHECK}.
           </li>
-          <li>One post, a three-year fixed term, selection by shortlisting and interview.</li>
+          <li>Registration and fee payment close together. An application counts only once the fee is paid.</li>
+          <li>
+            It is Christmas Eve: {short(DAY_AFTER)} is a bank holiday, then a weekend. Age and experience are judged on{' '}
+            {short(ELIGIBILITY_ON)}, not on the last date.
+          </li>
           {!LINK_CHECK.works && (
             <li className="text-amber-200">
               The official apply link showed a “404 – Not Found” page at {LINK_CHECK.when}.{' '}
@@ -147,6 +154,9 @@ export default function UcoCroLastDatePage() {
             </li>
           )}
         </ul>
+        <div className="mt-3">
+          <AddToCalendar recruitmentId={ID} label="UCO Bank CRO" remindOn={addDays(R.end, -1)} />
+        </div>
       </div>
 
       <LastDateCountdown recruitmentId={ID} label="UCO Bank CRO" />
@@ -194,6 +204,26 @@ export default function UcoCroLastDatePage() {
             December means too young, though 40 when the form opens; turning 58 on 2 or 3 December still qualifies, though
             58 when applying.
           </p>
+
+          <h3 className="text-lg font-black text-gray-900 mt-6">Earlier UCO CRO last dates, for comparison</h3>
+          <ul className="mt-2 space-y-1 text-gray-700 list-disc pl-5 text-sm">
+            <li>COM-02, August 2025: 12 Aug – 2 Sep 2025, also online and also a 22-day window.</li>
+            <li>November 2023: 21 Nov – 10 Dec 2023, hard copies by post; that process was later cancelled.</li>
+            <li>May 2023: 22 May – 9 Jun 2023, hard copies by post.</li>
+          </ul>
+          <p className="text-sm text-gray-700 mt-2">
+            <strong>If a site shows 2 September as the last date,</strong> it is quoting the 2025 COM-02 notice. The current
+            advertisement is COM-03, and its last date is {LAST}.
+          </p>
+          {UNION?.pageUrl ? (
+            <p className="text-sm text-gray-700 mt-2">
+              <strong>Applying to Union Bank of India’s CRO post too?</strong> That one closes on {formatDate(UNION.end)} at
+              11:59:59 PM, {daysBetween(UNION.end, R.end)} days before UCO’s.{' '}
+              <Link href={UNION.pageUrl} className="text-blue-700 underline">
+                Union Bank CRO last date
+              </Link>
+            </p>
+          ) : null}
         </section>
 
         {/* 2 */}
@@ -404,7 +434,8 @@ export default function UcoCroLastDatePage() {
           </h2>
           <p className="text-gray-700 mt-2">
             The careers page carries notices for {DRIVES.length} Chief Risk Officer drives in three and a half years. The three
-            before this one each ended with a notice that nobody was taken forward.
+            before this one each ended with a notice that nobody was taken forward, and the November 2023 process was
+            cancelled.
           </p>
           <div className="mt-4 rounded-2xl border border-gray-200 bg-white overflow-hidden">
             <table className="w-full text-sm">
@@ -452,6 +483,10 @@ export default function UcoCroLastDatePage() {
               It does mean a clear, well-documented application matters more than speed. The deadline is the easy part.
             </li>
             <li>The minimum age dropped from 45 in May 2023 to 40 from November 2023 onwards, widening the field.</li>
+            <li>
+              No extension notice appears against any of these CRO drives on the careers page, so plan on {short(R.end)}
+              holding.
+            </li>
           </ul>
         </section>
 
@@ -521,7 +556,7 @@ export default function UcoCroLastDatePage() {
             Has the UCO Bank CRO last date changed? Check it yourself
           </h2>
           <p className="mt-2 rounded-xl border border-green-200 bg-green-50 p-3 text-green-900">
-            <strong>No change.</strong> At {LINK_CHECK.when} the careers row still showed the 03 December 2026 advertisement
+            <strong>No change.</strong> At {ROW_CHECK} the careers row still showed the 03 December 2026 advertisement
             with no corrigendum beside it.
           </p>
           <p className="text-gray-700 mt-3">
@@ -546,7 +581,7 @@ export default function UcoCroLastDatePage() {
               <span data-shared="hint" className="sm:hidden">
                 Swipe sideways or tap to open full size.{' '}
               </span>
-              Captured {CHECKED}. 1: post and advertisement number · 2: the apply link · 3: date posted. A date change would
+              Captured 4 Dec 2026. 1: post and advertisement number · 2: the apply link · 3: date posted. A date change would
               appear as a new line or file in this row.
             </figcaption>
           </figure>
@@ -633,7 +668,13 @@ export default function UcoCroLastDatePage() {
             { label: 'Previous CRO advertisement 2025-26/COM-02 (PDF)', href: 'https://www.uco.bank.in/documents/20120/388920/Notification+Chief+Risk+Officer.pdf/aa69cb7f-e809-3b19-f7dd-a3f3b70b9c62?t=1754973293062' },
             { label: 'Outcome notices for COM-60, COM-01 and COM-02 (PDFs, linked in the history table)', href: DRIVES[2].href },
           ]}
-          updates={[{ date: R.checkedOn, text: 'Page published.' }]}
+          updates={[
+            { date: '2026-12-04', text: 'Page published; apply-link status and form closing time added the same evening.' },
+            {
+              date: '2026-12-05',
+              text: 'Top box reshaped as a short answer with source, check time and a calendar reminder; earlier last dates, the Union Bank comparison and the cancelled 2023 drive added.',
+            },
+          ]}
         />
       </div>
     </article>
