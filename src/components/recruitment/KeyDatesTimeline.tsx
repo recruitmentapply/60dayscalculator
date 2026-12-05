@@ -34,7 +34,8 @@ export default function KeyDatesTimeline({ recruitmentId }: { recruitmentId: str
   const today = now === null ? null : istToday(now);
 
   const items: Milestone[] = [
-    { key: 'start', label: 'Online registration opened', date: r.start },
+    // Before the window opens (live clock, or this notice's last check in static HTML) the label is in the future tense.
+    { key: 'start', label: (today ?? r.checkedOn) < r.start ? 'Online registration opens' : 'Online registration opened', date: r.start },
     {
       key: 'end',
       label: 'Last date to apply (registration closes)',
