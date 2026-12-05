@@ -25,7 +25,7 @@ export const DRIVES = [
     window: '21 Nov – 10 Dec 2023',
     mode: 'Hard copy by post',
     minAge: 40,
-    outcome: 'No result notice linked beside it',
+    outcome: 'Cancelled, says a notice on its careers row',
     href: `${CAREERS}/documents/d/guest/recruitment_advertisement-for-the-post-of-chief-risk-officer_da1ddc46d0`,
   },
   {

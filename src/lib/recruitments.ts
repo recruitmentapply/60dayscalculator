@@ -178,7 +178,7 @@ export const RECRUITMENTS: Recruitment[] = [
     applyUrl: 'https://onlineappl.ucoonline.bank.in/CRO_RCER/',
     pageUrl: '/uco-bank-cro-recruitment-last-date-2026/',
     sourcePage: 'https://www.uco.bank.in/job-opportunities',
-    checkedOn: '2026-12-04',
+    checkedOn: '2026-12-05',
     notes: [
       'Online registration and fee payment run 03-12-2026 to 24-12-2026; the application form gives 11:59 PM as the closing time.',
       'Eligibility, including age 40 to 57, is counted on 01-12-2026.',
@@ -192,6 +192,10 @@ export const RECRUITMENTS: Recruitment[] = [
       {
         date: '2026-12-04',
         text: 'At 6:00 PM IST the same link opened the live CRO application form. It shows “Last date to submit & pay 24-12-2026, 11:59 PM” and labels the recruitment HO/HRM/RECR/2026-27/COM-02, though the advertisement and careers row say COM-03.',
+      },
+      {
+        date: '2026-12-05',
+        text: 'Careers page re-checked at 7:57 AM IST: same COM-03 row, no corrigendum or extension. The row for the November 2023 CRO drive carries a notice that it was cancelled. The form was last opened on 4 Dec at 6:00 PM.',
       },
     ],
   },
